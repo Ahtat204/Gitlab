@@ -4,6 +4,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import com.ahtat204.gitlab.presentation.components.language.Language
 import com.ahtat204.gitlab.presentation.components.language.TreeSitterParser.parseCsharpToSExp
+import com.ahtat204.gitlab.presentation.components.language.TreeSitterParser.parseDockerfileToSExp
 import com.ahtat204.gitlab.presentation.components.language.TreeSitterParser.parseJsonToSExp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,6 +15,7 @@ suspend fun buildHighlightedText(sourceCode: String, language: Language): Annota
         val rawSpans = when (language) {
             Language.JSON -> parseJsonToSExp(sourceCode)
             Language.CSHARP -> parseCsharpToSExp(sourceCode)
+            Language.DOCKERFILE -> parseDockerfileToSExp(sourceCode)
         }
         val byteToChar = buildUtf8ByteToCharMap(sourceCode)
         buildAnnotatedString {

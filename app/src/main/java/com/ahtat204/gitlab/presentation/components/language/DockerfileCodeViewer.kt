@@ -1,4 +1,4 @@
-package com.ahtat204.gitlab.presentation.components.language.csharp
+package com.ahtat204.gitlab.presentation.components.language
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -18,15 +18,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ahtat204.gitlab.presentation.components.language.Language
 import com.ahtat204.gitlab.presentation.components.language.helpers.buildHighlightedText
 
 @Composable
-fun CsharpCodeViewer(code: String, modifier: Modifier = Modifier) {
+fun DockerfileCodeViewer(code: String, modifier: Modifier = Modifier) {
     var highlighted by remember(code) { mutableStateOf(AnnotatedString(code)) }
 
     LaunchedEffect(code) {
-        highlighted = buildHighlightedText(sourceCode = code, Language.CSHARP)
+        highlighted = buildHighlightedText(sourceCode = code, Language.DOCKERFILE)
     }
     Column(
         modifier = modifier
