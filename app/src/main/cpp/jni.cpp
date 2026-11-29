@@ -13,7 +13,7 @@ extern "C" const TSLanguage *tree_sitter_json(void);
 
 static TSParser *g_parser = nullptr;
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_ahtat204_gitlab_TreeSitterParser_parseJsonToSExp(
+Java_com_ahtat204_gitlab_presentation_components_LanguageParser_parseJsonToSExp(
         JNIEnv *env,
         jobject /* this */,
         jstring sourceCode) {
