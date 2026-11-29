@@ -26,7 +26,7 @@ project("gitlab")
 # for GameActivity/NativeActivity derived applications, the same library name must be
 # used in the AndroidManifest.xml file.
 add_library(ts_bridge SHARED
-        jni.cpp
+        json_jni.cpp
         "${TREESITTER_DIR}/tree-sitter/lib/src/lib.c"
         "${TREESITTER_DIR}/tree-sitter-json/src/parser.c"
 )
