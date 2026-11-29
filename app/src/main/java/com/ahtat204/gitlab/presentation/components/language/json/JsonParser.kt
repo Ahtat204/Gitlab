@@ -1,4 +1,4 @@
-package com.ahtat204.gitlab.presentation.components
+package com.ahtat204.gitlab.presentation.components.language.json
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -16,26 +16,24 @@ enum class Language(val extension: String) {
     // add more as needed
 }
 
-object LanguageParser {
-    init {
-        System.loadLibrary("ts_bridge")
-    }
+object JsonParser {
 
-    fun parse(source: String, language: Language): IntArray {
-        return when (language) {
-            Language.JSON -> {
-                parseJsonToSExp(source)
-            }
-        }
-    }
+
+    /* suspend fun parse(source: String, language: Language): IntArray {
+          return when (language) {
+              Language.JSON -> {
+                  parseJsonToSExp(source)
+              }
+          }
+      }*/
 
     fun forExtension(ext: String): Language? = Language.entries.find { it.extension == ext }
     private external fun parseJsonToSExp(sourceCode: String): IntArray
     private fun styleForToken(tokenId: Int): SpanStyle? = when (tokenId) {
-        1 -> SpanStyle(color = Color(0xFFE06C75)) // @property (JSON key)
-        2 -> SpanStyle(color = Color(0xFF98C379)) // @string
+        1 -> SpanStyle(color = Color(0xFFFF0015)) // @property (JSON key)
+        2 -> SpanStyle(color = Color(0xFF00FF16)) // @string
         3 -> SpanStyle(color = Color(0xFFD19A66)) // @number
-        4 -> SpanStyle(color = Color(0xFF56B6C2), fontWeight = FontWeight.Bold) // @boolean
+        4 -> SpanStyle(color = Color(0xFF0076FF), fontWeight = FontWeight.Bold) // @boolean
         5 -> SpanStyle(color = Color(0xFFC678DD), fontWeight = FontWeight.Bold) // @null
         6 -> SpanStyle(color = Color(0xFF56B6C2)) // @escape
         else -> null
@@ -45,7 +43,6 @@ object LanguageParser {
         withContext(Dispatchers.Default) {
             val rawSpans = parseJsonToSExp(sourceCode)
             val byteToChar = buildUtf8ByteToCharMap(sourceCode)
-
             buildAnnotatedString {
                 append(sourceCode)
                 var i = 0

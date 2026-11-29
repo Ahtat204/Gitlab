@@ -1,4 +1,4 @@
-package com.ahtat204.gitlab.presentation.components
+package com.ahtat204.gitlab.presentation.components.language.json
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -24,12 +24,12 @@ fun JsonCodeViewer(rawJson: String, modifier: Modifier = Modifier) {
     var highlighted by remember(rawJson) { mutableStateOf(AnnotatedString(rawJson)) }
 
     LaunchedEffect(rawJson) {
-        highlighted = LanguageParser.buildHighlightedText(rawJson)
+        highlighted = JsonParser.buildHighlightedText(rawJson)
     }
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF282C34))
+            .background(Color.Black)
             .padding(12.dp)
     ) {
         BasicText(
