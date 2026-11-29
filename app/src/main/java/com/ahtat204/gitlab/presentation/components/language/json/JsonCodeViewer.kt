@@ -18,13 +18,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ahtat204.gitlab.presentation.components.language.Language
+import com.ahtat204.gitlab.presentation.components.language.helpers.buildHighlightedText
 
 @Composable
 fun JsonCodeViewer(rawJson: String, modifier: Modifier = Modifier) {
     var highlighted by remember(rawJson) { mutableStateOf(AnnotatedString(rawJson)) }
 
     LaunchedEffect(rawJson) {
-        highlighted = JsonParser.buildHighlightedText(rawJson)
+        highlighted = buildHighlightedText(sourceCode = rawJson, Language.JSON)
     }
     Column(
         modifier = modifier
