@@ -25,7 +25,7 @@ jobs:
         id: cache-tree-sitter
         with:
           path: /home/runner/work/Gitlab/native-libs
-          key: ${{ runner.os }}-treeSitter-v1-${{ hashFiles('/home/runner/work/Gitlab/native-libs') }}
+          key: ${{ runner.os }}-treeSitter-v1-${{ hashFiles('/home/runner/work/Gitlab/native-libs/**') }}
           restore-keys: |
             ${{ runner.os }}-treeSitter-
       - name: create properties file

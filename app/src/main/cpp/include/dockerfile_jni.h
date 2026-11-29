@@ -73,6 +73,36 @@ constexpr auto DOCKERFILE_HIGHLIGHT_QUERY = R"(
 ) @none
 
 (variable) @constant
+;; FROM image, tag, digest, and AS alias (e.g., FROM gcr.io/app:1.0 AS builder)
+(image_name) @type
+(image_tag) @number
+(image_digest) @number
+(image_alias) @module
+
+;; Shell commands in RUN, CMD, ENTRYPOINT (e.g., RUN npm ci)
+(shell_command) @string
+
+;; File paths in WORKDIR, COPY, ADD, VOLUME (e.g., /app, ./src)
+(path) @string
+
+;; Ports in EXPOSE (e.g., EXPOSE 8080)
+(expose_port) @number
+
+;; ENV / ARG / LABEL keys & unquoted values
+(env_pair
+  name: (_) @property)
+
+(arg_instruction
+  name: (_) @property)
+
+(label_pair
+  key: (_) @property)
+
+(unquoted_string) @string
+
+;; Variable expansions ($VAR and ${VAR})
+(expansion
+  (variable) @constant)
 )";
 /**
  * @brief External entry point for the compiled Tree-sitter Dockerfile grammar.
