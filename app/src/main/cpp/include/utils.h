@@ -36,25 +36,7 @@ inline char *getEnv(const char *name) {
     if (c.rfind("comment", 0) == 0) return 8;
     return 0;
 }*/
-static bool startsWith(std::string_view str, std::string_view prefix) {
-    return str.size() >= prefix.size() && str.substr(0, prefix.size()) == prefix;
-}
+bool startsWith(std::string_view str, std::string_view prefix);
 
-static int mapCaptureToTokenId(const char *name, uint32_t len) {
-    std::string_view capture(name, len);
-
-    if (startsWith(capture, "property") || startsWith(capture, "variable.member")) return 1;
-    if (startsWith(capture, "string")) return 2;
-    if (startsWith(capture, "number") || startsWith(capture, "float")) return 3;
-    if (startsWith(capture, "boolean")) return 4;
-    if (startsWith(capture, "constant.builtin")) return 5;
-    if (startsWith(capture, "escape") || startsWith(capture, "string.escape")) return 6;
-    if (startsWith(capture, "keyword")) return 7;
-    if (startsWith(capture, "type") || startsWith(capture, "constructor")) return 8;
-    if (startsWith(capture, "function") || startsWith(capture, "method")) return 9;
-    if (startsWith(capture, "comment")) return 10;
-    if (startsWith(capture, "variable")) return 11;
-    if (startsWith(capture, "operator") || startsWith(capture, "punctuation")) return 12;
-
-    return 0;
-}
+int mapCaptureToTokenId(const char *name,const uint32_t len) ;
+char* read_file_to_char_ptr(const char *filename);

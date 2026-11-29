@@ -26,14 +26,20 @@ project("gitlab")
 # for GameActivity/NativeActivity derived applications, the same library name must be
 # used in the AndroidManifest.xml file.
 add_library(ts_bridge SHARED
-        csharp_jni.cpp
-        file_reader.h
-        json_jni.cpp
+        src/csharp_jni.cpp
+        src/json_jni.cpp
         "${TREESITTER_DIR}/tree-sitter/lib/src/lib.c"
         "${TREESITTER_DIR}/tree-sitter-json/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/scanner.c"
-        utils.h
+        "${TREESITTER_DIR}/tree-sitter-dockerfile/src/scanner.c"
+        "${TREESITTER_DIR}/tree-sitter-dockerfile/src/parser.c"
+        include/utils.h
+        src/utils.cpp
+        include/json_jni.h
+        include/csharp_jni.h
+        src/dockerfile_jni.cpp
+        include/dockerfile_jni.h
 )
 target_link_options(ts_bridge PRIVATE
         "-Wl,-z,max-page-size=16384"
@@ -44,6 +50,8 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter/lib/src"
         "${TREESITTER_DIR}/tree-sitter-json/src"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src"
+        "${TREESITTER_DIR}/tree-sitter-c-dockerfile/src"
+        "include"
 )
 find_library(log-lib log)
 

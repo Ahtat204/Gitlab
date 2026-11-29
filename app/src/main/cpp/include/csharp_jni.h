@@ -1,14 +1,12 @@
+//
+// Created by ahtat204 on 11/29/26.
+//
 
-#include <jni.h>
-#include <format>
-#include <vector>
-#include <android/log.h>
-#include "utils.h"
+#ifndef GITLAB_CSHARP_JNI_H
+#define GITLAB_CSHARP_JNI_H
 #include "tree_sitter/parser.h"
-#include "tree_sitter/api.h"
 
-
-const  std::string CSHARP_HIGHLIGHT_QUERY="(identifier) @variable\n"
+const std::string CSHARP_HIGHLIGHT_QUERY="(identifier) @variable\n"
                                        "\n"
                                        ";; Methods\n"
                                        "\n"
@@ -232,71 +230,12 @@ const  std::string CSHARP_HIGHLIGHT_QUERY="(identifier) @variable\n"
                                        ";; Method calls\n"
                                        "\n"
                                        "(invocation_expression (member_access_expression name: (identifier) @function))";
-
 extern "C" const TSLanguage *tree_sitter_c_sharp(void);
+
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_parseCsharpToSExp(
         JNIEnv *env,
         jobject /* this */,
-      jstring sourceCode) {
-    LOGD("Entering Cpp Code");
-    if (sourceCode == nullptr) {
-        LOGE("source code is null");
-        return env->NewIntArray(0);
-    }
+      jstring sourceCode);
 
-    const char *code = env->GetStringUTFChars(sourceCode, nullptr);
-    uint32_t codeLen = static_cast<uint32_t>(strlen(code));
-
-    const TSLanguage *lang = tree_sitter_c_sharp();
-    TSParser *parser = ts_parser_new();
-    ts_parser_set_language(parser, lang);
-
-    TSTree *tree = ts_parser_parse_string(parser, nullptr, code, codeLen);
-    TSNode root = ts_tree_root_node(tree);
-
-    uint32_t errorOffset = 0;
-    TSQueryError errorType = TSQueryErrorNone;
-    TSQuery *query = ts_query_new(
-            lang,
-            CSHARP_HIGHLIGHT_QUERY.c_str(),
-            static_cast<uint32_t>(strlen(CSHARP_HIGHLIGHT_QUERY.c_str())),
-            &errorOffset,
-            &errorType
-    );
-
-    std::vector<jint> spans;
-    LOGD("check if query is not null");
-    if (query != nullptr) {
-        LOGI(" query is not null");
-        TSQueryCursor *cursor = ts_query_cursor_new();
-        ts_query_cursor_exec(cursor, query, root);
-
-        TSQueryMatch match;
-        uint32_t captureIndex = 0;
-        while (ts_query_cursor_next_capture(cursor, &match, &captureIndex)) {
-            TSQueryCapture capture = match.captures[captureIndex];
-            uint32_t nameLen = 0;
-            const char *captureName = ts_query_capture_name_for_id(query, capture.index, &nameLen);
-
-            int tokenId = mapCaptureToTokenId(captureName, nameLen);
-            if (tokenId != 0) {
-                spans.push_back(static_cast<jint>(ts_node_start_byte(capture.node)));
-                spans.push_back(static_cast<jint>(ts_node_end_byte(capture.node)));
-                spans.push_back(tokenId);
-            }
-        }
-        ts_query_cursor_delete(cursor);
-        ts_query_delete(query);
-    }
-
-    ts_tree_delete(tree);
-    ts_parser_delete(parser);
-    env->ReleaseStringUTFChars(sourceCode, code);
-
-    const auto result = env->NewIntArray(static_cast<jsize>(spans.size()));
-    if (!spans.empty()) {
-        env->SetIntArrayRegion(result, 0, static_cast<jsize>(spans.size()), spans.data());
-    }
-    return result;
-}
+#endif //GITLAB_CSHARP_JNI_H
