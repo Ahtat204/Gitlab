@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,14 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -38,11 +34,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.ahtat204.gitlab.presentation.components.BranchesList
 import com.ahtat204.gitlab.presentation.components.FileBrowser
+import com.ahtat204.gitlab.presentation.components.PathsBreadCrumb
 import com.ahtat204.gitlab.presentation.components.RepositoryHead
 import com.ahtat204.gitlab.presentation.components.RepositoryView
 import com.ahtat204.gitlab.presentation.components.TreeItemCard
 import com.ahtat204.gitlab.presentation.components.iso8601ToRelative
-import com.ahtat204.gitlab.presentation.components.removeAfterKey
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
 
 /**
@@ -159,41 +155,13 @@ fun RepositoryScreen(
                         ProjectCommits(navController = navController, branch = it, id = projectPath)
                     }
                 } else {
-                    Row(
-                        modifier = Modifier
-                            .padding(21.dp, 0.dp)
-                            .horizontalScroll(rememberScrollState())
-                    ) {
-                        folders.forEach { (path, name) ->
-                            Text(
-                                text = "$name \b /", modifier = Modifier
-                                    .offset((0).dp, ((-20).dp))
-                                    .clickable(
-                                        onClick = {
-
-                                            val value = repositoryViewModel.folders.value[path]
-                                            if (value == null) {
-                                                repositoryViewModel.folders.value[path] = name
-                                                if (repositoryViewModel.folders.value.size > 1) repositoryViewModel.folders.value.removeAfterKey(
-                                                    path
-                                                )
-                                            } else {
-                                                if (repositoryViewModel.folders.value.size > 1) repositoryViewModel.folders.value.removeAfterKey(
-                                                    path
-                                                )
-                                            }
-
-                                            repositoryViewModel.loadProjectRepository(
-                                                projectPath = projectPath,
-                                                branch = currentBranch.value,
-                                                folderName = name,
-                                                folderPath = path
-                                            )
-                                            currentScreen.value = RepositoryView.Tree
-                                        })
-                            )
-                        }
-                    }
+                    PathsBreadCrumb(
+                        folders,
+                        repositoryViewModel,
+                        projectPath,
+                        currentBranch,
+                        currentScreen
+                    )
                     if (currentScreen.value == RepositoryView.Tree) {
                         FileBrowser(
                             repositoryViewModel,
