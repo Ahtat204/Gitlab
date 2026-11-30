@@ -26,14 +26,14 @@ jobs:
         uses: actions/cache@v4
         id: cache-tree-sitter
         with:
-          path: /home/runner/work/Gitlab/native-libs
-          key: ${{ runner.os }}-treeSitter-v1-${{ hashFiles('/home/runner/work/Gitlab/native-libs/**') }}
+          path: /home/runner/work/Gitlab/.libs
+          key: ${{ runner.os }}-treeSitter-v1-${{ hashFiles('clone.sh') }}
           restore-keys: |
             ${{ runner.os }}-treeSitter-
       - name: create properties file
         run: |
           touch $GITHUB_WORKSPACE/local.properties
-          echo "treesitter.dir=/home/runner/work/Gitlab/native-libs" > local.properties
+          echo "treesitter.dir=/home/runner/work/Gitlab/.libs" > local.properties
       - name: clone tree-sitter
         if: steps.cache-tree-sitter.outputs.cache-hit != 'true'
         run: |
@@ -55,9 +55,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: app/src/main/graphql/com/ahtat204/gitlab/schema.graphqls
-          key: ${{ runner.os }}-graphql-v1-${{ hashFiles('app/src/main/graphql/com/ahtat204/gitlab/schema.graphqls') }}
+          key: ${{ runner.os }}-graphql-${{ hashFiles('app/src/main/graphql/com/ahtat204/gitlab/schema.graphqls') }}
           restore-keys: |
-            ${{ runner.os }}-graphql-schema-
+            ${{ runner.os }}-graphql-schema-${{ hashFiles('app/src/main/graphql/com/ahtat204/schema.graphqls') }}
 
       - name: Download Schema
         if: steps.cache-schema.outputs.cache-hit != 'true'

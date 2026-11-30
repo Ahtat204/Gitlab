@@ -1,56 +1,48 @@
-#!/bin/bash
-### refactor
-if [[  -d "${ROOT_DR}/native-libs" ]]; then
-  mv "${ROOT_DR}/native-libs"  "${ROOT_DR}/.libs"
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${ROOT_DR:?ROOT_DR environment variable must be set}"
+
+if [[ -d "${ROOT_DR}/native-libs" ]]; then
+  mv "${ROOT_DR}/native-libs" "${ROOT_DR}/.libs"
 fi
+
 TARGET="${ROOT_DR}/.libs"
-if [[ ! -d "$TARGET" ]]; then
-  mkdir -p "$TARGET"
-fi
-DOCKERFILE="$TARGET/tree-sitter-dockerfile"
-JSON="$TARGET/tree-sitter-json"
-CSHARP="$TARGET/tree-sitter-c-sharp"
-TS="$TARGET/tree-sitter"
-JAVA="$TARGET/tree-sitter-java"
-TSC="$TARGET/tree-sitter-typescript"
-PYTHON="$TARGET/tree-sitter-python"
-GO="$TARGET/tree-sitter-go"
-YAML="$TARGET/tree-sitter-yaml"
-if [[ ! -d "$DOCKERFILE" ]]; then
-  echo "tree-sitter grammar for DOCKERFILE doesn't exist , downloading it now  "
-  git clone https://github.com/camdencheek/tree-sitter-dockerfile.git "$DOCKERFILE"
-fi
-if [[ ! -d "$JSON" ]]; then  ## JSON
-  echo "tree-sitter grammar for JSON doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter-json.git "$JSON"
-fi
-if [[ ! -d "$CSHARP" ]]; then  ## C#
-  echo "tree-sitter grammar for C# doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter-c-sharp.git "$CSHARP"
-fi
-if [[ ! -d "$TS" ]]; then
-  echo "tree-sitter  doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter.git "$TS"
-fi
-if [[ ! -d "$JAVA" ]]; then  ## Java
-  echo "tree-sitter grammar for Java doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter-java.git "$JAVA"
-fi
-if [[ ! -d "$TSC" ]]; then  ##   ## Typescript
-  echo "tree-sitter grammar for Typescript doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter-typescript.git "$TSC"
-fi
-if [[ ! -d "$PYTHON" ]]; then  ##   ## Typescript
-  echo "tree-sitter grammar for python doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter-python.git "$PYTHON"
-fi
-if [[ ! -d "$GO" ]]; then  ##   ## Typescript
-  echo "tree-sitter grammar for go doesn't exist , downloading it now  "
-git clone https://github.com/tree-sitter/tree-sitter-go.git "$GO"
-fi
-if [[ ! -d "$YAML" ]]; then
-    echo "tree-sitter grammar for yaml doesn't exist , downloading it now  "
-   git clone https://github.com/tree-sitter-grammars/tree-sitter-yaml.git "$YAML"
-fi
+mkdir -p "$TARGET"
 
+# Format: "dir_name|repo_url|pinned_tag_or_commit"
+GRAMMARS=(
+  "tree-sitter|https://github.com/tree-sitter/tree-sitter.git|v0.25.3"
+  "tree-sitter-dockerfile|https://github.com/camdencheek/tree-sitter-dockerfile.git|v0.2.0"
+  "tree-sitter-json|https://github.com/tree-sitter/tree-sitter-json.git|v0.24.8"
+  "tree-sitter-c-sharp|https://github.com/tree-sitter/tree-sitter-c-sharp.git|v0.23.1"
+  "tree-sitter-java|https://github.com/tree-sitter/tree-sitter-java.git|v0.23.5"
+  "tree-sitter-typescript|https://github.com/tree-sitter/tree-sitter-typescript.git|v0.23.2"
+  "tree-sitter-python|https://github.com/tree-sitter/tree-sitter-python.git|v0.23.6"
+  "tree-sitter-go|https://github.com/tree-sitter/tree-sitter-go.git|v0.23.4"
+  "tree-sitter-yaml|https://github.com/tree-sitter-grammars/tree-sitter-yaml.git|v0.7.0"
+)
 
+clone_repo() {
+  local name="$1"
+  local url="$2"
+  local ref="$3"
+  local dest="$TARGET/$name"
+
+  if [[ -d "$dest" ]]; then
+    return 0
+  fi
+
+  echo "Cloning $name ($ref)..."
+  # --depth 1 + --single-branch skips years of git history (downloads in ~1 second!)
+  git clone --quiet --depth 1 --branch "$ref" --single-branch "$url" "$dest"
+}
+
+for entry in "${GRAMMARS[@]}"; do
+  IFS="|" read -r name url ref <<< "$entry"
+  clone_repo "$name" "$url" "$ref" &
+done
+
+# Wait for all parallel clones to finish and fail if any clone failed
+wait
+echo "All Tree-sitter dependencies ready in $TARGET"

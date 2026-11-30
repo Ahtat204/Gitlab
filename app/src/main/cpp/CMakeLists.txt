@@ -15,6 +15,12 @@ set(TS_LANGUAGES
         "CSHARP_HIGHLIGHT_QUERY:tree-sitter-c-sharp"
         "DOCKERFILE_HIGHLIGHT_QUERY:tree-sitter-dockerfile"
         "JAVA_HIGHLIGHT_QUERY:tree-sitter-java"
+        "GO_HIGHLIGHT_QUERY:tree-sitter-go"
+        "PYTHON_HIGHLIGHT_QUERY:tree-sitter-python"
+        "YAML_HIGHLIGHT_QUERY:tree-sitter-yaml"
+        "TYPESCRIPT_HIGHLIGHT_QUERY:tree-sitter-typescript"
+
+
 )
 
 set(GENERATED_HPP "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp")
@@ -57,14 +63,27 @@ project("gitlab")
 # used in the AndroidManifest.xml file.
 add_library(ts_bridge SHARED
         "${TREESITTER_DIR}/tree-sitter/lib/src/lib.c"
+        
         "${TREESITTER_DIR}/tree-sitter-json/src/parser.c"
+        
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/scanner.c"
+        
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/scanner.c"
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-java/src/parser.c"
-        "${TREESITTER_DIR}/tree-sitter-typescript/src/parser.c"
-
+        
+        "${TREESITTER_DIR}/tree-sitter-go/src/parser.c"
+        
+        "${TREESITTER_DIR}/tree-sitter-typescript/typescript/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-typescript/typescript/src/scanner.c"
+        
+        "${TREESITTER_DIR}/tree-sitter-python/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-python/src/scanner.c"
+        
+        "${TREESITTER_DIR}/tree-sitter-yaml/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-yaml/src/scanner.c"
+        
         include/utils.h
         src/utils.cpp
         include/jni_parser.h
@@ -78,7 +97,6 @@ target_link_options(ts_bridge PRIVATE
         "-Wl,-z,max-page-size=16384"
         "-Wl,-z,common-page-size=16384"
 )
-
 target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter/lib/include"
         "${TREESITTER_DIR}/tree-sitter/lib/src"
@@ -86,7 +104,10 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src"
         "${TREESITTER_DIR}/tree-sitter-c-dockerfile/src"
         "${TREESITTER_DIR}/tree-sitter-c-java/src"
-        "${TREESITTER_DIR}/tree-sitter-c-typescript/src"
+        "${TREESITTER_DIR}/tree-sitter-typescript/typescript/src"
+        "${TREESITTER_DIR}/tree-sitter-c-go/src"
+        "${TREESITTER_DIR}/tree-sitter-python/src"
+        "${TREESITTER_DIR}/tree-sitter-yaml/src"
         "include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )

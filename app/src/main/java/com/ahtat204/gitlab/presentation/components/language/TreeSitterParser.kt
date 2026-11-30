@@ -9,11 +9,7 @@ package com.ahtat204.gitlab.presentation.components.language
 enum class Language(val extension: String, val id: Int) {
     /** JavaScript Object Notation (`.json`). */
     JSON(".json", 0),
-
-    /** C# source code (`.cs`). */
     CSHARP(".cs", 1),
-
-    /** Container build definition (`Dockerfile`). */
     DOCKERFILE("Dockerfile", 2),
     JAVA(".java", 3),
     PYTHON(".py", 4),
@@ -21,9 +17,6 @@ enum class Language(val extension: String, val id: Int) {
     YML(".yml", 5),
     GO(".go", 6),
     TYPESCRIPT(".ts", 7)
-    //CPP(".cpp"),
-    // JAVA(".java"),
-    // add more as needed
 }
 
 /**

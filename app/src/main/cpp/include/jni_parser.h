@@ -7,9 +7,13 @@
 #include <jni.h>
 #include <tree_sitter/api.h>
 #include "tree_sitter/parser.h"
-struct TSQueryDeleter {
-    void operator()(TSQuery *q) const noexcept {
-        if (q != nullptr) {
+
+struct TSQueryDeleter
+{
+    void operator()(TSQuery* q) const noexcept
+    {
+        if (q != nullptr)
+        {
             ts_query_delete(q);
         }
     }
@@ -17,10 +21,14 @@ struct TSQueryDeleter {
 
 
 extern "C" {
-    const TSLanguage *tree_sitter_json(void);
-    const TSLanguage* tree_sitter_dockerfile(void);
-    const TSLanguage *tree_sitter_c_sharp(void);
-    const TSLanguage *tree_sitter_java(void);
+const TSLanguage* tree_sitter_go(void);
+const TSLanguage* tree_sitter_python(void);
+const TSLanguage* tree_sitter_yaml(void);
+const TSLanguage* tree_sitter_typescript(void);
+const TSLanguage* tree_sitter_json(void);
+const TSLanguage* tree_sitter_dockerfile(void);
+const TSLanguage* tree_sitter_c_sharp(void);
+const TSLanguage* tree_sitter_java(void);
 }
 
 /*using LanguageFactory= const TSLanguage *(*)();
@@ -36,5 +44,5 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
     JNIEnv* env,
     jobject /* this */,
     jbyteArray sourceCode,
-     jint languageId);
+    jint languageId);
 #endif //GITLAB_PARSER_H

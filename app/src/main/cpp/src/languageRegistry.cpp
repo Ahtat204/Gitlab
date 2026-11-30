@@ -16,10 +16,15 @@ LanguageRegistry& LanguageRegistry::instance()
 
 LanguageEntry*  LanguageRegistry::get(int lang_id)
 {
-    if (lang_id < 0 || static_cast<size_t>(lang_id) >= entries.size()) {
-        return nullptr;
+    try {
+        if (lang_id < 0 || static_cast<size_t>(lang_id) >= entries.size()) {
+            return nullptr;
+        }
+        return &entries.at(lang_id);
+    } catch (const std::out_of_range& e) {
+        std::cerr << "Caught error: " << e.what() << '\n';
     }
-    return &entries[lang_id];
+    
 }
 
 void  LanguageRegistry::clear()
