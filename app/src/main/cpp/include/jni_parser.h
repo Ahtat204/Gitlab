@@ -5,9 +5,16 @@
 #ifndef GITLAB_PARSER_H
 #define GITLAB_PARSER_H
 #include <jni.h>
+#include <tree_sitter/api.h>
 
 #include "tree_sitter/parser.h"
-
+struct TSQueryDeleter {
+    void operator()(TSQuery *q) const noexcept {
+        if (q != nullptr) {
+            ts_query_delete(q);
+        }
+    }
+};
 
 
 extern "C" {
@@ -22,7 +29,6 @@ static constexpr LanguageFactory factory[]={
     tree_sitter_c_sharp,
     tree_sitter_dockerfile
 };
-//the order of this array must be the same as the enum class defining the Languages
 static constexpr size_t kLanguagesCount = sizeof(factory) / sizeof(factory[0]);
 
 extern "C" JNIEXPORT jintArray JNICALL

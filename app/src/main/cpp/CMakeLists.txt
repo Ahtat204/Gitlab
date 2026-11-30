@@ -7,12 +7,33 @@
 cmake_minimum_required(VERSION 3.22.1)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED  ON)
-file(READ "${TREESITTER_DIR}/tree-sitter-json/queries/highlights.scm" JSON_HIGHLIGHT_QUERY)
-file(READ "${TREESITTER_DIR}/tree-sitter-c-sharp/queries/highlights.scm" CSHARP_HIGHLIGHT_QUERY)
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/embedded_queries.hpp.in"
-                "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp"
-        @ONLY
+#file(READ "${TREESITTER_DIR}/tree-sitter-json/queries/highlights.scm" JSON_HIGHLIGHT_QUERY)
+#file(READ "${TREESITTER_DIR}/tree-sitter-c-sharp/queries/highlights.scm" CSHARP_HIGHLIGHT_QUERY)
+#configure_file("${CMAKE_CURRENT_SOURCE_DIR}/embedded_queries.hpp.in"                "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp"@ONLY)
+set(TS_LANGUAGES
+        "JSON_HIGHLIGHT_QUERY:tree-sitter-json"
+        "CSHARP_HIGHLIGHT_QUERY:tree-sitter-c-sharp"
+        "DOCKERFILE_HIGHLIGHT_QUERY:tree-sitter-dockerfile"
 )
+
+set(GENERATED_HPP "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp")
+file(WRITE "${GENERATED_HPP}" "#pragma once\n#include <string_view>\n\nnamespace ts_queries {\n")
+
+foreach(ENTRY IN LISTS TS_LANGUAGES)
+    string(REPLACE ":" ";" ENTRY_LIST "${ENTRY}")
+    list(GET ENTRY_LIST 0 LANG_ID)
+    list(GET ENTRY_LIST 1 LANG_DIR)
+
+    set(SCM_PATH "${TREESITTER_DIR}/${LANG_DIR}/queries/highlights.scm")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SCM_PATH}")
+
+    file(READ "${SCM_PATH}" SCM_CONTENT)
+    file(APPEND "${GENERATED_HPP}"
+            "    inline constexpr std::string_view ${LANG_ID} = R\"TS_DELIM(${SCM_CONTENT})TS_DELIM\";\n"
+    )
+endforeach()
+
+file(APPEND "${GENERATED_HPP}" "} // namespace queries\n")
 include(FetchContent)
 # Declares the project name. The project name can be accessed via ${ PROJECT_NAME},
 # Since this is the top level CMakeLists.txt, the project name is also accessible
@@ -34,8 +55,6 @@ project("gitlab")
 # for GameActivity/NativeActivity derived applications, the same library name must be
 # used in the AndroidManifest.xml file.
 add_library(ts_bridge SHARED
-        src/csharp_jni.cpp
-        src/json_jni.cpp
         "${TREESITTER_DIR}/tree-sitter/lib/src/lib.c"
         "${TREESITTER_DIR}/tree-sitter-json/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/parser.c"
@@ -44,12 +63,12 @@ add_library(ts_bridge SHARED
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/parser.c"
         include/utils.h
         src/utils.cpp
-        include/json_jni.h
-        include/csharp_jni.h
-        src/dockerfile_jni.cpp
-        include/dockerfile_jni.h
         include/jni_parser.h
         src/jni_parser.cpp
+        src/languageEntry.cpp
+        include/languageEntry.h
+        src/languageRegistry.cpp
+        include/languageRegistry.h
 )
 target_link_options(ts_bridge PRIVATE
         "-Wl,-z,max-page-size=16384"

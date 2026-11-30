@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <string_view>
+#include <tree_sitter/api.h>
 /**
  * @def LOG_TAG
  * @brief Default Android Logcat tag used by the Tree-sitter JNI bridge.
@@ -28,6 +29,7 @@
  */
 #define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, __VA_ARGS__)
 
+struct TSQueryDeleter;
 /**
  * @brief Checks whether a string view begins with a given prefix.
  *
@@ -71,3 +73,5 @@ int mapCaptureToTokenId(const char *name, const uint32_t len);
  *          to prevent memory leaks.
  */
 char *read_file_to_char_ptr(const char *filename);
+
+using UniqueTSQuery = std::unique_ptr<TSQuery, TSQueryDeleter>;

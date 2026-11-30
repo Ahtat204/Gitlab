@@ -12,8 +12,7 @@
 #include <vector>
 
 #include "utils.h"
-using namespace queries;
-
+using namespace ts_queries;
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativeParser(
     JNIEnv* env,

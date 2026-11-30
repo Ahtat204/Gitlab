@@ -11,7 +11,7 @@ suspend fun buildHighlightedText(sourceCode: String, language: Language): Annota
     withContext(Dispatchers.Default) {
         //val rawSpans = parseJsonToSExp(sourceCode)
         val rawSpans = nativeParser(sourceCode.toByteArray(), language.id)
-        if (rawSpans == null) return@withContext AnnotatedString("")
+        if (rawSpans == null) return@withContext AnnotatedString(sourceCode)
         val byteToChar = buildUtf8ByteToCharMap(sourceCode)
         buildAnnotatedString {
             append(sourceCode)
