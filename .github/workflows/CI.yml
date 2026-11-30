@@ -4,6 +4,8 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+env:
+  ROOT_DR: "/home/runner/work/Gitlab/"
 jobs:
   build-test:
     name: CI

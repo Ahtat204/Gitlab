@@ -63,6 +63,8 @@ add_library(ts_bridge SHARED
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/scanner.c"
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-java/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-typescript/src/parser.c"
+
         include/utils.h
         src/utils.cpp
         include/jni_parser.h
@@ -84,6 +86,7 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src"
         "${TREESITTER_DIR}/tree-sitter-c-dockerfile/src"
         "${TREESITTER_DIR}/tree-sitter-c-java/src"
+        "${TREESITTER_DIR}/tree-sitter-c-typescript/src"
         "include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )

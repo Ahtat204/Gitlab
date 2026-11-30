@@ -15,7 +15,12 @@ enum class Language(val extension: String, val id: Int) {
 
     /** Container build definition (`Dockerfile`). */
     DOCKERFILE("Dockerfile", 2),
-    JAVA(".java", 3)
+    JAVA(".java", 3),
+    PYTHON(".py", 4),
+    YAML(".yaml", 5),
+    YML(".yml", 5),
+    GO(".go", 6),
+    TYPESCRIPT(".ts", 7)
     //CPP(".cpp"),
     // JAVA(".java"),
     // add more as needed
