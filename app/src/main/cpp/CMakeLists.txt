@@ -5,6 +5,14 @@
 
 # Sets the minimum CMake version required for this project.
 cmake_minimum_required(VERSION 3.22.1)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED  ON)
+file(READ "${TREESITTER_DIR}/tree-sitter-json/queries/highlights.scm" JSON_HIGHLIGHT_QUERY)
+file(READ "${TREESITTER_DIR}/tree-sitter-c-sharp/queries/highlights.scm" CSHARP_HIGHLIGHT_QUERY)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/embedded_queries.hpp.in"
+                "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp"
+        @ONLY
+)
 include(FetchContent)
 # Declares the project name. The project name can be accessed via ${ PROJECT_NAME},
 # Since this is the top level CMakeLists.txt, the project name is also accessible
@@ -40,6 +48,8 @@ add_library(ts_bridge SHARED
         include/csharp_jni.h
         src/dockerfile_jni.cpp
         include/dockerfile_jni.h
+        include/jni_parser.h
+        src/jni_parser.cpp
 )
 target_link_options(ts_bridge PRIVATE
         "-Wl,-z,max-page-size=16384"
@@ -52,6 +62,7 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src"
         "${TREESITTER_DIR}/tree-sitter-c-dockerfile/src"
         "include"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
 find_library(log-lib log)
 

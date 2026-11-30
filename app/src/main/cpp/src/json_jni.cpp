@@ -19,17 +19,13 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_parse
         LOGE("source code is null");
         return env->NewIntArray(0);
     }
-
     const char* code = env->GetStringUTFChars(sourceCode, nullptr);
-    uint32_t codeLen = static_cast<uint32_t>(strlen(code));
-
+    const uint32_t codeLen = static_cast<uint32_t>(strlen(code));
     const TSLanguage* lang = tree_sitter_json();
     TSParser* parser = ts_parser_new();
     ts_parser_set_language(parser, lang);
-
     TSTree* tree = ts_parser_parse_string(parser, nullptr, code, codeLen);
     const TSNode root = ts_tree_root_node(tree);
-
     uint32_t errorOffset = 0;
     TSQueryError errorType = TSQueryErrorNone;
     TSQuery* query = ts_query_new(
@@ -39,7 +35,6 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_parse
         &errorOffset,
         &errorType
     );
-
     std::vector<jint> spans;
     LOGD("check if query is not null");
     if (query != nullptr)

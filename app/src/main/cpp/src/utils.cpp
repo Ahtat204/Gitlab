@@ -12,7 +12,6 @@ int mapCaptureToTokenId(const char *name, const uint32_t len) {
     if (startsWith(capture, "number") || startsWith(capture, "float")) return 3;
     if (startsWith(capture, "boolean")) return 4;
     if (startsWith(capture, "constant")) return 5;
-
     if (startsWith(capture, "string.escape") || startsWith(capture, "escape")) return 6;
     if (startsWith(capture, "keyword")) return 7;
     if (startsWith(capture, "type") || startsWith(capture, "constructor")) return 8;

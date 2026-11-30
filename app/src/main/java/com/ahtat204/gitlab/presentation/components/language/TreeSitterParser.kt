@@ -2,19 +2,19 @@ package com.ahtat204.gitlab.presentation.components.language
 
 /**
  * Supported programming and configuration languages for native Tree-sitter syntax highlighting.
- *
+ * is it very critical to make the Id equal to the index of the function pointer in app/src/main/cpp/include/jni_parser.h (factory[])
  * @property extension The file extension or exact filename identifier (e.g., `".json"`,
  *                     `".cs"`, `"Dockerfile"`) associated with the language.
  */
-enum class Language(val extension: String) {
+enum class Language(val extension: String, val id: Int) {
     /** JavaScript Object Notation (`.json`). */
-    JSON(".json"),
+    JSON(".json", 0),
 
     /** C# source code (`.cs`). */
-    CSHARP(".cs"),
+    CSHARP(".cs", 1),
 
     /** Container build definition (`Dockerfile`). */
-    DOCKERFILE("Dockerfile")
+    DOCKERFILE("Dockerfile", 2)
     //CPP(".cpp"),
     // JAVA(".java"),
     // add more as needed
@@ -43,31 +43,5 @@ object TreeSitterParser {
      * @return The matching [Language], or `null` if the file type is unsupported.
      */
     fun forExtension(ext: String): Language? = Language.entries.find { it.extension == ext }
-
-    /**
-     * Parses JSON content into flattened syntax-highlighting token spans.
-     *
-     * @param sourceCode Raw JSON text to highlight.
-     * @return Flat [IntArray] of `[startByte, endByte, tokenId]` triplets, or an empty array if
-     *         no tokens matched.
-     */
-    external fun parseJsonToSExp(sourceCode: String): IntArray
-
-    /**
-     * Parses C# source code into flattened syntax-highlighting token spans.
-     *
-     * @param sourceCode Raw C# source text to highlight.
-     * @return Flat [IntArray] of `[startByte, endByte, tokenId]` triplets, or an empty array if
-     *         no tokens matched.
-     */
-    external fun parseCsharpToSExp(sourceCode: String): IntArray
-
-    /**
-     * Parses Dockerfile instructions into flattened syntax-highlighting token spans.
-     *
-     * @param sourceCode Raw Dockerfile text to highlight.
-     * @return Flat [IntArray] of `[startByte, endByte, tokenId]` triplets, or an empty array if
-     *         no tokens matched.
-     */
-    external fun parseDockerfileToSExp(sourceCode: String): IntArray
+    external fun nativeParser(source: ByteArray, languageId: Int): IntArray
 }

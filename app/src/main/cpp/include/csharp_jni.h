@@ -240,7 +240,7 @@ const std::string CSHARP_HIGHLIGHT_QUERY="(identifier) @variable\n"
  * @return Pointer to the static, immutable `TSLanguage` definition for C#.
  *         Caller must not free this pointer.
  */
-extern "C" const TSLanguage *tree_sitter_c_sharp(void);
+extern "C" const TSLanguage* tree_sitter_c_sharp(void);
 
 /**
  * @brief Parses C# source code into a flat list of syntax-highlighting token spans.
