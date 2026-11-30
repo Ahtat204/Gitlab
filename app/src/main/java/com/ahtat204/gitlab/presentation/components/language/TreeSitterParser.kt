@@ -14,7 +14,8 @@ enum class Language(val extension: String, val id: Int) {
     CSHARP(".cs", 1),
 
     /** Container build definition (`Dockerfile`). */
-    DOCKERFILE("Dockerfile", 2)
+    DOCKERFILE("Dockerfile", 2),
+    JAVA(".java", 3)
     //CPP(".cpp"),
     // JAVA(".java"),
     // add more as needed

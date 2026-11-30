@@ -11,6 +11,8 @@
 #include <jni.h>
 #include <vector>
 
+#include "languageEntry.h"
+#include "languageRegistry.h"
 #include "utils.h"
 using namespace ts_queries;
 extern "C" JNIEXPORT jintArray JNICALL
@@ -20,6 +22,8 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
     const jbyteArray code,
     const jint languageId)
 {
+    LanguageRegistry& registry=LanguageRegistry::instance();
+    LanguageEntry *entry = registry.get(languageId);
     jboolean isCopy = JNI_FALSE;
     LOGD("Entering Cpp Code");
     if (code == nullptr)
@@ -28,7 +32,7 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
         return env->NewIntArray(0);
     }
 
-    if (languageId < 0 || languageId > kLanguagesCount)
+    if (languageId < 0 || languageId > registry.count)
     {
         LOGE("LanguageID is bigger than the array of function pointers");
         return nullptr;
@@ -44,7 +48,7 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
     }
     LOGD("data is not null,proceeding");
 
-    const auto lang = factory[languageId]();
+    const auto lang = registry.entries.at(languageId).factory();
     if (lang == nullptr)
     {
         LOGD("language pointer is null");
@@ -61,13 +65,14 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
     const TSNode root = ts_tree_root_node(tree);
     uint32_t errorOffset = 0;
     TSQueryError errorType = TSQueryErrorNone;
-    TSQuery* query = ts_query_new(
+    TSQuery *query = entry->get_or_compile();
+    /*TSQuery* query = ts_query_new(
         lang,
         JSON_HIGHLIGHT_QUERY.data(),
         (static_cast<uint32_t>(JSON_HIGHLIGHT_QUERY.size())),
         &errorOffset,
         &errorType
-    );
+    );*/
     std::vector<jint> spans;
     LOGD("check if query is not null");
     if (query == nullptr)
@@ -77,7 +82,9 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
     }
     LOGI(" query is not null");
     TSQueryCursor* cursor = ts_query_cursor_new();
+    LOGI(" cursor is not null");
     ts_query_cursor_exec(cursor, query, root);
+    LOGI(" root is not null");
     TSQueryMatch match;
     uint32_t captureIndex = 0;
     while (ts_query_cursor_next_capture(cursor, &match, &captureIndex))
@@ -95,7 +102,7 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
         }
     }
     ts_query_cursor_delete(cursor);
-    ts_query_delete(query);
+    //ts_query_delete(query);
     ts_tree_delete(tree);
     ts_parser_delete(parser);
     const auto result = env->NewIntArray(static_cast<jsize>(spans.size()));

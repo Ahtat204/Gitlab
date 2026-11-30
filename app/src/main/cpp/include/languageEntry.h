@@ -10,7 +10,7 @@
 #include "jni_parser.h"
 #include "utils.h"
 
-
+using UniqueTSQuery = std::unique_ptr<TSQuery, TSQueryDeleter>;
 struct  LanguageEntry
 {
     const TSLanguage *(*factory)();

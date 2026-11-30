@@ -6,7 +6,7 @@
 # Sets the minimum CMake version required for this project.
 cmake_minimum_required(VERSION 3.22.1)
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED  ON)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #file(READ "${TREESITTER_DIR}/tree-sitter-json/queries/highlights.scm" JSON_HIGHLIGHT_QUERY)
 #file(READ "${TREESITTER_DIR}/tree-sitter-c-sharp/queries/highlights.scm" CSHARP_HIGHLIGHT_QUERY)
 #configure_file("${CMAKE_CURRENT_SOURCE_DIR}/embedded_queries.hpp.in"                "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp"@ONLY)
@@ -14,12 +14,13 @@ set(TS_LANGUAGES
         "JSON_HIGHLIGHT_QUERY:tree-sitter-json"
         "CSHARP_HIGHLIGHT_QUERY:tree-sitter-c-sharp"
         "DOCKERFILE_HIGHLIGHT_QUERY:tree-sitter-dockerfile"
+        "JAVA_HIGHLIGHT_QUERY:tree-sitter-java"
 )
 
 set(GENERATED_HPP "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp")
 file(WRITE "${GENERATED_HPP}" "#pragma once\n#include <string_view>\n\nnamespace ts_queries {\n")
 
-foreach(ENTRY IN LISTS TS_LANGUAGES)
+foreach (ENTRY IN LISTS TS_LANGUAGES)
     string(REPLACE ":" ";" ENTRY_LIST "${ENTRY}")
     list(GET ENTRY_LIST 0 LANG_ID)
     list(GET ENTRY_LIST 1 LANG_DIR)
@@ -31,7 +32,7 @@ foreach(ENTRY IN LISTS TS_LANGUAGES)
     file(APPEND "${GENERATED_HPP}"
             "    inline constexpr std::string_view ${LANG_ID} = R\"TS_DELIM(${SCM_CONTENT})TS_DELIM\";\n"
     )
-endforeach()
+endforeach ()
 
 file(APPEND "${GENERATED_HPP}" "} // namespace queries\n")
 include(FetchContent)
@@ -61,6 +62,7 @@ add_library(ts_bridge SHARED
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/scanner.c"
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/scanner.c"
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-java/src/parser.c"
         include/utils.h
         src/utils.cpp
         include/jni_parser.h
@@ -74,12 +76,17 @@ target_link_options(ts_bridge PRIVATE
         "-Wl,-z,max-page-size=16384"
         "-Wl,-z,common-page-size=16384"
 )
+if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(ts_bridge PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+    target_link_options(ts_bridge PRIVATE -fsanitize=address)
+endif ()
 target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter/lib/include"
         "${TREESITTER_DIR}/tree-sitter/lib/src"
         "${TREESITTER_DIR}/tree-sitter-json/src"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src"
         "${TREESITTER_DIR}/tree-sitter-c-dockerfile/src"
+        "${TREESITTER_DIR}/tree-sitter-c-java/src"
         "include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )

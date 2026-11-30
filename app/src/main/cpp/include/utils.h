@@ -29,7 +29,8 @@
  */
 #define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, __VA_ARGS__)
 
-struct TSQueryDeleter;
+
+
 /**
  * @brief Checks whether a string view begins with a given prefix.
  *
@@ -74,4 +75,3 @@ int mapCaptureToTokenId(const char *name, const uint32_t len);
  */
 char *read_file_to_char_ptr(const char *filename);
 
-using UniqueTSQuery = std::unique_ptr<TSQuery, TSQueryDeleter>;

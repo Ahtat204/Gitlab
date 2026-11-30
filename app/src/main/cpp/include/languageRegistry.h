@@ -16,13 +16,14 @@ struct  LanguageRegistry
     static LanguageRegistry &instance();
     LanguageEntry *get(int lang_id);
     void clear();
-    private:
     LanguageRegistry() = default;
-    std::array<LanguageEntry, 3> entries{
-        LanguageEntry{tree_sitter_dockerfile,    ts_queries::DOCKERFILE_HIGHLIGHT_QUERY},
+    std::array<LanguageEntry, 4> entries{
+        LanguageEntry{tree_sitter_json,   ts_queries::JSON_HIGHLIGHT_QUERY},
         LanguageEntry{tree_sitter_c_sharp, ts_queries::CSHARP_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_json,   ts_queries::JSON_HIGHLIGHT_QUERY}
+        LanguageEntry{tree_sitter_dockerfile,    ts_queries::DOCKERFILE_HIGHLIGHT_QUERY},
+        LanguageEntry{tree_sitter_java,ts_queries::JAVA_HIGHLIGHT_QUERY}
     };
+    size_t count=entries.size();
 
 };
 

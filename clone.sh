@@ -6,7 +6,7 @@ fi
 DOCKERFILE="$TARGET/tree-sitter-dockerfile"
 CSHARP="$TARGET/tree-sitter-c-sharp"
 TS="$TARGET/tree-sitter"
-JSON="$TARGET/tree-sitter-json"
+JAVA="$TARGET/tree-sitter-java"
 if [[ ! -d "$DOCKERFILE" ]]; then
   echo "tree-sitter grammar for DOCKERFILE doesn't exist , downloading it now  "
   git clone https://github.com/camdencheek/tree-sitter-dockerfile.git "$DOCKERFILE"
@@ -22,6 +22,10 @@ fi
 if [[ ! -d "$TS" ]]; then
   echo "tree-sitter  doesn't exist , downloading it now  "
 git clone https://github.com/tree-sitter/tree-sitter.git "$TS"
+fi
+if [[ ! -d "$JAVA" ]]; then
+  echo "tree-sitter grammar for Java doesn't exist , downloading it now  "
+git clone https://github.com/tree-sitter/tree-sitter-java.git "$JAVA"
 fi
 
 
