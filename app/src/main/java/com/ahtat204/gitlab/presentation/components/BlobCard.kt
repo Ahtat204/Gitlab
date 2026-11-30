@@ -15,17 +15,19 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.ahtat204.gitlab.R
 import com.ahtat204.gitlab.data.queries.GetProjectRepositoryQuery
 import com.ahtat204.gitlab.presentation.activities.ui.theme.Orange
 import com.ahtat204.gitlab.presentation.activities.ui.theme.customFontFamily
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 /**
  * Displays a repository tree item representing a file.
@@ -58,18 +60,17 @@ import com.ahtat204.gitlab.presentation.viewmodels.project.repository.Repository
 @Composable
 fun TreeItemCard(
     item: GetProjectRepositoryQuery.Node1?,
-    currentScreen: MutableState<RepositoryView>,
-    file: MutableState<String?>
+    navController: NavController,
+    project: String,
+    branch: String?,
 
-) {
-    //val encodedPath = URLEncoder.encode(item?.path, StandardCharsets.UTF_8.toString())
+    ) {
+    val encodedPath = URLEncoder.encode(item?.path, StandardCharsets.UTF_8.toString())
 
     item?.name?.let {
         Card(
             {
-                file.value = item.path
-                currentScreen.value = RepositoryView.File
-                //  navController.navigate("file?projectId=$project/branch=$branch/path=$encodedPath")
+                navController.navigate("file?projectId=$project/branch=$branch/path=$encodedPath")
 
 
             },

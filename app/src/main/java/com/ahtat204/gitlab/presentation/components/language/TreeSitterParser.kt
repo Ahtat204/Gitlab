@@ -2,12 +2,13 @@ package com.ahtat204.gitlab.presentation.components.language
 
 /**
  * Supported programming and configuration languages for native Tree-sitter syntax highlighting.
- * is it very critical to make the Id equal to the index of the function pointer in app/src/main/cpp/include/jni_parser.h (factory[])
+ * is it very critical to make the Id equal to the index of the function pointer in
+ *
+ * [it is very critical that the order id of this enum members must equal the index at the entries std::array ](file:////home/ahtat204/Projects/AndroidStudioProjects/Gitlab/app/src/main/cpp/include/languageRegistry.h)
  * @property extension The file extension or exact filename identifier (e.g., `".json"`,
  *                     `".cs"`, `"Dockerfile"`) associated with the language.
  */
 enum class Language(val extension: String, val id: Int) {
-    /** JavaScript Object Notation (`.json`). */
     JSON(".json", 0),
     CSHARP(".cs", 1),
     DOCKERFILE("Dockerfile", 2),
