@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.ahtat204.gitlab.R
 import com.ahtat204.gitlab.data.queries.GetProjectRepositoryQuery
 import com.ahtat204.gitlab.presentation.activities.ui.theme.Orange
@@ -58,10 +57,7 @@ import com.ahtat204.gitlab.presentation.viewmodels.project.repository.Repository
  */
 @Composable
 fun TreeItemCard(
-    project: String,
-    branch: String?,
     item: GetProjectRepositoryQuery.Node1?,
-    navController: NavController,
     currentScreen: MutableState<RepositoryView>,
     file: MutableState<String?>
 
@@ -71,10 +67,11 @@ fun TreeItemCard(
     item?.name?.let {
         Card(
             {
+                file.value = item.path
+                currentScreen.value = RepositoryView.File
                 //  navController.navigate("file?projectId=$project/branch=$branch/path=$encodedPath")
 
-                currentScreen.value = RepositoryView.File
-                file.value = item.path
+
             },
             modifier = Modifier
                 .fillMaxWidth()

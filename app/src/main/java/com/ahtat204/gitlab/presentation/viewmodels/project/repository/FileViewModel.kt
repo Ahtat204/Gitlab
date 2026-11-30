@@ -26,7 +26,8 @@ class FileViewModel @Inject constructor(
      */
     val file: StateFlow<File> = _file.asStateFlow()
 
-    fun loadRepositoryFile(project: String, filePath: String, branch: String?) =
+    fun loadRepositoryFile(project: String, filePath: String, branch: String?) {
+        if (_file.value != null) _file.value = null
         viewModelScope.launch {
             val result = repository.getRepositoryBlobsContent(
                 project = project,
@@ -38,5 +39,6 @@ class FileViewModel @Inject constructor(
                 _file.value = file
             }
         }
+    }
 
 }
