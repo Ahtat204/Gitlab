@@ -36,6 +36,7 @@ import androidx.navigation.NavController
 import com.ahtat204.gitlab.presentation.components.BranchesList
 import com.ahtat204.gitlab.presentation.components.FileBrowser
 import com.ahtat204.gitlab.presentation.components.RepositoryHead
+import com.ahtat204.gitlab.presentation.components.RepositoryView
 import com.ahtat204.gitlab.presentation.components.TreeItemCard
 import com.ahtat204.gitlab.presentation.components.iso8601ToRelative
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
@@ -103,10 +104,11 @@ fun RepositoryScreen(
 ) {
     if (projectPath.isEmpty()) return
     rememberCoroutineScope()
-    val history = remember { mutableStateOf(false) }
+    val currentScreen = remember { mutableStateOf(RepositoryView.Tree) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
     val currentBranch = remember { mutableStateOf<String?>(null) }
+    val file = remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         repositoryViewModel.loadProjectRepository(projectPath, currentBranch.value)
     }
@@ -141,22 +143,28 @@ fun RepositoryScreen(
                             parsedDateTime,
                             navController,
                             projectPath,
-                            history
+                            currentScreen
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(30.dp))
 
-                if (!history.value) {
+                if (currentScreen.value == RepositoryView.Tree) {
                     FileBrowser(
                         repositoryViewModel,
                         currentBranch,
                         projectPath,
                         repository,
-                        navController
+                        navController,
+                        currentScreen,
+                        file
+
                     )
                 }
-                if (history.value) {
+                if (currentScreen.value == RepositoryView.File) {
+                    FileScreen(projectPath, currentBranch.value, file.value)
+                }
+                if (currentScreen.value == RepositoryView.History) {
                     currentBranch.value?.let {
                         ProjectCommits(navController = navController, branch = it, id = projectPath)
                     }

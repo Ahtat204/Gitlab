@@ -75,7 +75,10 @@ fun FileBrowser(
     currentBranch: MutableState<String?>,
     projectPath: String,
     repository: Repository,
-    navController: NavController
+    navController: NavController,
+    currentScreen: MutableState<RepositoryView>,
+    currentFile: MutableState<String?>
+
 ) {
     Row(
         modifier = Modifier
@@ -148,7 +151,8 @@ fun FileBrowser(
                         item = file,
                         project = projectPath,
                         branch = currentBranch.value,
-                        navController = navController
+                        navController = navController,
+                        currentScreen = currentScreen, file = currentFile
                     )
                 }
             }

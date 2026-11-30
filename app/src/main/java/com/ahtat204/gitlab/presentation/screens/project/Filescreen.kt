@@ -3,9 +3,7 @@ package com.ahtat204.gitlab.presentation.screens.project
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -23,10 +21,11 @@ import com.ahtat204.gitlab.presentation.viewmodels.project.repository.FileViewMo
 fun FileScreen(
     project: String,
     branch: String?,
-    Path: String,
-    x: PaddingValues,
+    Path: String?,
     viewModel: FileViewModel = hiltViewModel()
 ) {
+    if (Path.isNullOrEmpty()) return
+    if (branch.isNullOrEmpty()) return
     LaunchedEffect(Unit) {
         viewModel.loadRepositoryFile(project, Path, branch)
     }
@@ -34,7 +33,6 @@ fun FileScreen(
     Column(
         modifier = Modifier
             .background(Color.Black)
-            .padding(x)
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.Start,

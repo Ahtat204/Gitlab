@@ -76,10 +76,7 @@ target_link_options(ts_bridge PRIVATE
         "-Wl,-z,max-page-size=16384"
         "-Wl,-z,common-page-size=16384"
 )
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_options(ts_bridge PRIVATE -fsanitize=address -fno-omit-frame-pointer)
-    target_link_options(ts_bridge PRIVATE -fsanitize=address)
-endif ()
+
 target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter/lib/include"
         "${TREESITTER_DIR}/tree-sitter/lib/src"
