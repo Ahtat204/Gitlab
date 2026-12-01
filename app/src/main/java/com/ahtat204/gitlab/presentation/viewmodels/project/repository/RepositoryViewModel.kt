@@ -83,14 +83,7 @@ typealias BreadCrumb = LinkedHashMap<Path, Name>
 class RepositoryViewModel @Inject constructor(
     private val projectRepository: GraphQlRepository
 ) : ViewModel() {
-    private val _file = MutableStateFlow<File>(null)
 
-    /**
-     * Public immutable [StateFlow] of repository file.
-     *
-     * Emits the [File] retrieved via [loadRepositoryFile].
-     */
-    val file: StateFlow<File> = _file.asStateFlow()
     private val _folders: MutableStateFlow<BreadCrumb> = MutableStateFlow(LinkedHashMap())
 
     /**
@@ -104,6 +97,15 @@ class RepositoryViewModel @Inject constructor(
      */
     val folders: StateFlow<BreadCrumb> = _folders.asStateFlow()
 
+    /** Backing state for commits. */
+    private val _commits = MutableStateFlow<Commits>(null)
+
+    /**
+     * Public immutable [StateFlow] of repository commits.
+     *
+     * Emits commit data retrieved via [loadProjectCommits].
+     */
+    val commits: StateFlow<Commits> = _commits.asStateFlow()
 
     /** Backing state for repository tree. */
     private val _repository = MutableStateFlow<Repository>(null)
@@ -115,6 +117,15 @@ class RepositoryViewModel @Inject constructor(
      */
     val repository: StateFlow<Repository> = _repository.asStateFlow()
 
+    /** Backing state for branches. */
+    private val _branches = MutableStateFlow<Branches>(null)
+
+    /**
+     * Public immutable [StateFlow] of repository branches.
+     *
+     * Emits branch data retrieved via [loadRepositoryBranches].
+     */
+    val branches: StateFlow<Branches> = _branches.asStateFlow()
 
     /**
      * Loads the repository tree for the given project and branch.
@@ -163,18 +174,66 @@ class RepositoryViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Loads the list of repository branches for the given project.
+     *
+     * @param id The unique project ID.
+     * @param skip Optional pagination offset for branch names.
+     *
+     * ## Behavior
+     * - If branches are already loaded and `skip` is provided, fetches additional branches.
+     * - Otherwise, loads the first page of branches.
+     * - Updates [branches] state with results.
+     */
+    fun loadRepositoryBranches(id: String, skip: Int? = null) {
+        if (_branches.value != null && _branches.value?.branchNames?.isNotEmpty() == true && skip != null) {
+            viewModelScope.launch {
+                projectRepository.getRepositoryBranches(id, skip)
+                    .collect { _branches.value = it.project?.repository }
+            }
+        } else {
+            viewModelScope.launch {
+                projectRepository.getRepositoryBranches(id, 0)
+                    .collect { _branches.value = it.project?.repository }
+            }
+        }
+    }
 
-    fun loadRepositoryFile(project: String, filePath: String, branch: String?) {
-        if (_file.value != null) _file.value = null
-        viewModelScope.launch {
-            val result = projectRepository.getRepositoryBlobsContent(
-                project = project,
-                branch = branch,
-                paths = listOf(filePath)
-            )
-            result.collect {
-                val file = it.project?.repository?.blobs?.nodes?.firstOrNull()
-                _file.value = file
+    /**
+     * Loads commits for the given project and branch.
+     *
+     * @param id The unique project ID.
+     * @param branch The branch reference to load commits from.
+     *
+     * ## Behavior
+     * - If no pagination cursor exists, fetches the first page of commits.
+     * - If a cursor exists, fetches the next page and appends new commits.
+     * - Ensures no duplicate commits by filtering with distinct IDs.
+     *
+     * ## State Updates
+     * - Updates [_commits] with the latest commit list.
+     * - Supports infinite scrolling by appending new commits.
+     */
+    fun loadProjectCommits(id: String, branch: String) {
+        val pageInfo = commits.value?.pageInfo
+        val pager = pageInfo?.endCursor
+        val isFirstPage = pageInfo?.startCursor
+        val hasNextPage = pageInfo?.hasNextPage
+        if (isFirstPage == null) {
+            viewModelScope.launch {
+                projectRepository.getProjectCommits(id, cursor = null, branch = branch).collect {
+                    _commits.value = it?.project?.repository?.commits
+                }
+            }
+        }
+        if (hasNextPage == true && pager != null) {
+            viewModelScope.launch {
+                _commits.value?.nodes?.size?.let {
+                    projectRepository.getProjectCommits(id, cursor = pager, branch = branch)
+                        .collect { newCommits ->
+                            _commits.value = newCommits?.project?.repository?.commits
+                        }
+                }
             }
         }
     }

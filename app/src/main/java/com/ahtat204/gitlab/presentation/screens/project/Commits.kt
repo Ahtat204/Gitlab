@@ -23,7 +23,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.ahtat204.gitlab.presentation.components.CommitCard
 import com.ahtat204.gitlab.presentation.components.iso8601ToRelative
-import com.ahtat204.gitlab.presentation.viewmodels.project.repository.CommitsViewModel
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
 /**
  * Displays a paginated list of commits for a given GitLab project.
@@ -75,7 +74,7 @@ fun ProjectCommits(
     navController: NavController,
     branch:String,
     id: String,
-    repositoryViewModel: CommitsViewModel = hiltViewModel()
+    repositoryViewModel: RepositoryViewModel = hiltViewModel()
 ) {
     if (id.isEmpty()) return
     val commits by repositoryViewModel.commits.collectAsStateWithLifecycle()

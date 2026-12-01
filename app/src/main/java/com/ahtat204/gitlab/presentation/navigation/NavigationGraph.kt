@@ -15,7 +15,6 @@ import com.ahtat204.gitlab.presentation.screens.Home
 import com.ahtat204.gitlab.presentation.screens.PersonalProjects
 import com.ahtat204.gitlab.presentation.screens.Profile
 import com.ahtat204.gitlab.presentation.screens.Projects
-import com.ahtat204.gitlab.presentation.screens.project.FileScreen
 import com.ahtat204.gitlab.presentation.screens.project.Issues
 import com.ahtat204.gitlab.presentation.screens.project.Members
 import com.ahtat204.gitlab.presentation.screens.project.MergeRequests
@@ -144,33 +143,33 @@ fun BottomNavigationGraph(
                     Issues(navController, x = x, it)
                 }
             }
-            composable(
-                route = "file?projectId={projectId}/branch={branch}/path={path}",
-                arguments = listOf(
-                    navArgument("projectId") {
-                        nullable = false
-                        defaultValue = ""
-                    }, navArgument("branch") {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    },
-                    navArgument("path") {
-                        type = NavType.StringType
-                        nullable = false
-                        defaultValue = "./README.md"
-                    })
-            ) { backStackEntry ->
-                val projectId = backStackEntry.arguments?.getString("projectId")
-                val branch = backStackEntry.arguments?.getString("branch")
-                val path = backStackEntry.arguments?.getString("path")
-                if (branch == null) throw IllegalArgumentException("branch is null ")
-                if (path == null) throw IllegalArgumentException("path is null ")
-                projectId?.let {
-                    FileScreen(navController, projectId, Path = path, branch = branch, x = x)
-                }
+            /*   composable(
+                   route = "file?projectId={projectId}/branch={branch}/path={path}",
+                   arguments = listOf(
+                       navArgument("projectId") {
+                           nullable = false
+                           defaultValue = ""
+                       }, navArgument("branch") {
+                           type = NavType.StringType
+                           nullable = true
+                           defaultValue = null
+                       },
+                       navArgument("path") {
+                           type = NavType.StringType
+                           nullable = false
+                           defaultValue = "./README.md"
+                       })
+               ) { backStackEntry ->
+                   val projectId = backStackEntry.arguments?.getString("projectId")
+                   val branch = backStackEntry.arguments?.getString("branch")
+                   val path = backStackEntry.arguments?.getString("path")
+                   if (branch == null) throw IllegalArgumentException("branch is null ")
+                   if (path == null) throw IllegalArgumentException("path is null ")
+                   projectId?.let {
+                       FileScreen(projectId, Path = path, branch = branch, x = x)
+                   }
 
-            }
+               }*/
         }
     }
 }
