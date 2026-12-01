@@ -20,16 +20,6 @@ struct TSQueryDeleter
 };
 
 
-extern "C" {
-const TSLanguage* tree_sitter_go(void);
-const TSLanguage* tree_sitter_python(void);
-const TSLanguage* tree_sitter_yaml(void);
-const TSLanguage* tree_sitter_typescript(void);
-const TSLanguage* tree_sitter_json(void);
-const TSLanguage* tree_sitter_dockerfile(void);
-const TSLanguage* tree_sitter_c_sharp(void);
-const TSLanguage* tree_sitter_java(void);
-}
 
 /*using LanguageFactory= const TSLanguage *(*)();
 static constexpr LanguageFactory factory[]={

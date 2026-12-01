@@ -11,6 +11,17 @@
 #include "languageEntry.h"
 
 
+extern "C" {
+    const TSLanguage* tree_sitter_go(void);
+    const TSLanguage* tree_sitter_python(void);
+    const TSLanguage* tree_sitter_yaml(void);
+    const TSLanguage* tree_sitter_typescript(void);
+    const TSLanguage* tree_sitter_json(void);
+    const TSLanguage* tree_sitter_dockerfile(void);
+    const TSLanguage* tree_sitter_c_sharp(void);
+    const TSLanguage* tree_sitter_java(void);
+    const TSLanguage* tree_sitter_proto(void);
+}
 struct LanguageRegistry
 {
     static LanguageRegistry& instance();
@@ -21,15 +32,17 @@ struct LanguageRegistry
 
     LanguageRegistry() = default;
 
-    std::array<LanguageEntry,8> entries{
-        LanguageEntry{tree_sitter_json, ts_queries::JSON_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_c_sharp, ts_queries::CSHARP_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_dockerfile, ts_queries::DOCKERFILE_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_java, ts_queries::JAVA_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_go, ts_queries::GO_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_python, ts_queries::PYTHON_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_yaml, ts_queries::YAML_HIGHLIGHT_QUERY},
-        LanguageEntry{tree_sitter_typescript, ts_queries::TYPESCRIPT_HIGHLIGHT_QUERY}
+    std::array<LanguageEntry,9> entries={
+        LanguageEntry{tree_sitter_json, ts_queries::JSON},
+        LanguageEntry{tree_sitter_c_sharp, ts_queries::CSHARP},
+        LanguageEntry{tree_sitter_dockerfile, ts_queries::DOCKERFILE},
+        LanguageEntry{tree_sitter_java, ts_queries::JAVA},
+        LanguageEntry{tree_sitter_go, ts_queries::GO},
+        LanguageEntry{tree_sitter_python, ts_queries::PYTHON},
+        LanguageEntry{tree_sitter_yaml, ts_queries::YAML},
+        LanguageEntry{tree_sitter_typescript, ts_queries::TYPESCRIPT},
+        LanguageEntry{tree_sitter_proto,ts_queries::PROTO}
+        
 
     };
     size_t count = entries.size();

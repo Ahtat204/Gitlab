@@ -7,18 +7,19 @@
 cmake_minimum_required(VERSION 3.22.1)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-#file(READ "${TREESITTER_DIR}/tree-sitter-json/queries/highlights.scm" JSON_HIGHLIGHT_QUERY)
-#file(READ "${TREESITTER_DIR}/tree-sitter-c-sharp/queries/highlights.scm" CSHARP_HIGHLIGHT_QUERY)
+#file(READ "${TREESITTER_DIR}/tree-sitter-json/queries/highlights.scm" JSON)
+#file(READ "${TREESITTER_DIR}/tree-sitter-c-sharp/queries/highlights.scm" CSHARP)
 #configure_file("${CMAKE_CURRENT_SOURCE_DIR}/embedded_queries.hpp.in"                "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_queries.hpp"@ONLY)
 set(TS_LANGUAGES
-        "JSON_HIGHLIGHT_QUERY:tree-sitter-json"
-        "CSHARP_HIGHLIGHT_QUERY:tree-sitter-c-sharp"
-        "DOCKERFILE_HIGHLIGHT_QUERY:tree-sitter-dockerfile"
-        "JAVA_HIGHLIGHT_QUERY:tree-sitter-java"
-        "GO_HIGHLIGHT_QUERY:tree-sitter-go"
-        "PYTHON_HIGHLIGHT_QUERY:tree-sitter-python"
-        "YAML_HIGHLIGHT_QUERY:tree-sitter-yaml"
-        "TYPESCRIPT_HIGHLIGHT_QUERY:tree-sitter-typescript"
+        "JSON:tree-sitter-json"
+        "CSHARP:tree-sitter-c-sharp"
+        "DOCKERFILE:tree-sitter-dockerfile"
+        "JAVA:tree-sitter-java"
+        "GO:tree-sitter-go"
+        "PYTHON:tree-sitter-python"
+        "YAML:tree-sitter-yaml"
+        "TYPESCRIPT:tree-sitter-typescript"
+        "PROTO:tree-sitter-proto"
 
 
 )
@@ -83,7 +84,9 @@ add_library(ts_bridge SHARED
         
         "${TREESITTER_DIR}/tree-sitter-yaml/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-yaml/src/scanner.c"
-        
+
+        "${TREESITTER_DIR}/tree-sitter-proto/src/parser.c"
+
         include/utils.h
         src/utils.cpp
         include/jni_parser.h
@@ -108,6 +111,7 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter-c-go/src"
         "${TREESITTER_DIR}/tree-sitter-python/src"
         "${TREESITTER_DIR}/tree-sitter-yaml/src"
+        "${TREESITTER_DIR}/tree-sitter-proto/src"
         "include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )

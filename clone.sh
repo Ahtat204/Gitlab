@@ -21,6 +21,7 @@ GRAMMARS=(
   "tree-sitter-python|https://github.com/tree-sitter/tree-sitter-python.git|v0.23.6"
   "tree-sitter-go|https://github.com/tree-sitter/tree-sitter-go.git|v0.23.4"
   "tree-sitter-yaml|https://github.com/tree-sitter-grammars/tree-sitter-yaml.git|v0.7.0"
+  "tree-sitter-proto|https://github.com/coder3101/tree-sitter-proto.git|0.6.1"
 )
 
 clone_repo() {

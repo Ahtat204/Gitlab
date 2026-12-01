@@ -54,8 +54,7 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
         LOGD("language pointer is null");
         throw errno;
     }
-    LOGD("size of the query is %d", JSON_HIGHLIGHT_QUERY.size());
-    LOGD(JSON_HIGHLIGHT_QUERY.data());
+    
     const auto parser = ts_parser_new();
     ts_parser_set_language(parser, lang);
     auto tree = ts_parser_parse_string(parser, nullptr,
@@ -75,11 +74,6 @@ Java_com_ahtat204_gitlab_presentation_components_language_TreeSitterParser_nativ
     );*/
     std::vector<jint> spans;
     LOGD("check if query is not null");
-    if (query == nullptr)
-    {
-        LOGE("ts_query failed ,error_type=%d,error_offset=%u,near '%.5s'",static_cast<int>(errorType),errorOffset,JSON_HIGHLIGHT_QUERY.data()+(errorOffset<JSON_HIGHLIGHT_QUERY.size() ?errorOffset:0));
-        return {};
-    }
     LOGI(" query is not null");
     TSQueryCursor* cursor = ts_query_cursor_new();
     LOGI(" cursor is not null");

@@ -16,7 +16,8 @@ enum class Language(val extension: String, val id: Int) {
     YAML(".yaml", 5),
     YML(".yml", 5),
     GO(".go", 6),
-    TYPESCRIPT(".ts", 7)
+    TYPESCRIPT(".ts", 7),
+    PROTO(".proto", 8)
 }
 
 /**
