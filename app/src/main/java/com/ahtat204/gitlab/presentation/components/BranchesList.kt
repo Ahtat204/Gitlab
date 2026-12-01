@@ -23,10 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import com.ahtat204.gitlab.R
 import com.ahtat204.gitlab.presentation.activities.ui.theme.Orange
 import com.ahtat204.gitlab.presentation.activities.ui.theme.customFontFamily
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.Branches
+import com.ahtat204.gitlab.presentation.viewmodels.project.repository.BranchesViewModel
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
 
 /**
@@ -80,9 +82,9 @@ import com.ahtat204.gitlab.presentation.viewmodels.project.repository.Repository
 @Composable
 fun BranchesList(
     branches: Branches,
-    repositoryViewModel: RepositoryViewModel,
+    repositoryViewModel: BranchesViewModel,
     projectPath: String,
-    currentBranch: MutableState<String?>,
+    navController: NavHostController,
     x: PaddingValues
 ) {
     branches?.branchNames?.let {
@@ -97,12 +99,11 @@ fun BranchesList(
             items(it) { branch ->
                 Card(
                     {
-                        if (branch == currentBranch.value) return@Card
-                        repositoryViewModel.loadProjectRepository(
-                            projectPath, branch
-                        )
-                        repositoryViewModel.folders.value.clear()
-                        currentBranch.value = branch
+                        //navcontroller.navigate()
+                        /*   repositoryViewModel.loadProjectRepository(
+                               projectPath, branch
+                           )
+                           repositoryViewModel.folders.value.clear()*/
                     },
                     modifier = Modifier
                         .fillMaxWidth()

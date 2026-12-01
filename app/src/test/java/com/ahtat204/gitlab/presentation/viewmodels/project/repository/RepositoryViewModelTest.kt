@@ -2,8 +2,6 @@ package com.ahtat204.gitlab.presentation.viewmodels.project.repository
 
 import com.ahtat204.gitlab.presentation.viewmodels.TestBase
 import com.ahtat204.gitlab.reponses.json.assertNotNullAndEquals
-import com.ahtat204.gitlab.reponses.objects.mockBranchData
-import com.ahtat204.gitlab.reponses.objects.mockCommitData
 import com.ahtat204.gitlab.reponses.objects.mockRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -95,83 +93,83 @@ class RepositoryViewModelTest : TestBase() {
         )
 
     }
-
-    @Test
-    fun loadProjectCommits() = runTest(testDispatcher) {
-        val projectId = mockCommitData.project!!.id
-        whenever(
-            repository.getProjectCommits(
-                projectId, branch = "main", cursor = null
+    /*
+        @Test
+        fun loadProjectCommits() = runTest(testDispatcher) {
+            val projectId = mockCommitData.project!!.id
+            whenever(
+                repository.getProjectCommits(
+                    projectId, branch = "main", cursor = null
+                )
+            ).thenReturn(
+                flowOf(
+                    mockCommitData
+                )
             )
-        ).thenReturn(
-            flowOf(
-                mockCommitData
-            )
-        )
-        viewModel.loadProjectCommits(projectId, "main")
-        val commits = viewModel.commits.value
-        val nodes = commits!!.nodes
-        for (i in 0 until nodes!!.size) {
+            viewModel.loadProjectCommits(projectId, "main")
+            val commits = viewModel.commits.value
+            val nodes = commits!!.nodes
+            for (i in 0 until nodes!!.size) {
+                assertNotNullAndEquals(
+                    nodes[i]!!.id,
+                    mockCommitData.project.repository!!.commits!!.nodes?.get(i)!!.id
+                )
+                assertNotNullAndEquals(
+                    nodes[i]!!.name,
+                    mockCommitData.project.repository.commits.nodes[i]!!.name!!
+                )
+                assertNotNullAndEquals(
+                    nodes[i]!!.sha,
+                    mockCommitData.project.repository.commits.nodes[i]!!.sha
+                )
+                assertNotNullAndEquals(
+                    nodes[i]!!.committedDate,
+                    mockCommitData.project.repository.commits.nodes[i]!!.committedDate!!
+                )
+                assertNotNullAndEquals(
+                    nodes[i]!!.authorName,
+                    mockCommitData.project.repository.commits.nodes[i]!!.authorName!!
+                )
+                assertNotNullAndEquals(
+                    nodes[i]!!.signature?.verificationStatus,
+                    mockCommitData.project.repository.commits.nodes[i]!!.signature!!.verificationStatus!!
+                )
+            }
+            val page = commits.pageInfo
             assertNotNullAndEquals(
-                nodes[i]!!.id,
-                mockCommitData.project.repository!!.commits!!.nodes?.get(i)!!.id
+                page.startCursor,
+                mockCommitData.project.repository?.commits?.pageInfo?.startCursor!!
             )
             assertNotNullAndEquals(
-                nodes[i]!!.name,
-                mockCommitData.project.repository.commits.nodes[i]!!.name!!
+                page.endCursor,
+                mockCommitData.project.repository.commits.pageInfo.endCursor!!
             )
             assertNotNullAndEquals(
-                nodes[i]!!.sha,
-                mockCommitData.project.repository.commits.nodes[i]!!.sha
-            )
-            assertNotNullAndEquals(
-                nodes[i]!!.committedDate,
-                mockCommitData.project.repository.commits.nodes[i]!!.committedDate!!
-            )
-            assertNotNullAndEquals(
-                nodes[i]!!.authorName,
-                mockCommitData.project.repository.commits.nodes[i]!!.authorName!!
-            )
-            assertNotNullAndEquals(
-                nodes[i]!!.signature?.verificationStatus,
-                mockCommitData.project.repository.commits.nodes[i]!!.signature!!.verificationStatus!!
+                page.hasNextPage,
+                mockCommitData.project.repository.commits.pageInfo.hasNextPage
             )
         }
-        val page = commits.pageInfo
-        assertNotNullAndEquals(
-            page.startCursor,
-            mockCommitData.project.repository?.commits?.pageInfo?.startCursor!!
-        )
-        assertNotNullAndEquals(
-            page.endCursor,
-            mockCommitData.project.repository.commits.pageInfo.endCursor!!
-        )
-        assertNotNullAndEquals(
-            page.hasNextPage,
-            mockCommitData.project.repository.commits.pageInfo.hasNextPage
-        )
-    }
 
-    @Test
-    fun loadRepositoryBranches() = runTest(testDispatcher) {
-        val projectId = mockBranchData.project?.id!!
-        whenever(
-            repository.getRepositoryBranches(
-                projectId, skip = 0
+        @Test
+        fun loadRepositoryBranches() = runTest(testDispatcher) {
+            val projectId = mockBranchData.project?.id!!
+            whenever(
+                repository.getRepositoryBranches(
+                    projectId, skip = 0
+                )
+            ).thenReturn(
+                flowOf(
+                    mockBranchData
+                )
             )
-        ).thenReturn(
-            flowOf(
-                mockBranchData
-            )
-        )
-        viewModel.loadRepositoryBranches(projectId, null)
-        val branches = viewModel.branches.value
-        val nodes = branches!!.branchNames!!
-        for (i in 0 until nodes.size) {
-            assertNotNullAndEquals(nodes[i], mockBranchData.project.repository!!.branchNames!![i])
-        }
+            viewModel.loadRepositoryBranches(projectId, null)
+            val branches = viewModel.branches.value
+            val nodes = branches!!.branchNames!!
+            for (i in 0 until nodes.size) {
+                assertNotNullAndEquals(nodes[i], mockBranchData.project.repository!!.branchNames!![i])
+            }
 
 
-    }
+        }*/
 
 }

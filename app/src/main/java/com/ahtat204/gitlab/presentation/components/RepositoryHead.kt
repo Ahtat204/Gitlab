@@ -86,7 +86,6 @@ import java.nio.charset.StandardCharsets
  */
 @Composable
 fun RepositoryHead(
-    showSheet: () -> Unit,
     currentBranch: MutableState<String?>,
     message: String,
     name: String?,
@@ -108,7 +107,9 @@ fun RepositoryHead(
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextButton(
-            onClick = showSheet
+            onClick = {}
+            //navigate to branches screen
+
         ) {
             Icon(
                 painter = painterResource(R.drawable.branch),
@@ -163,21 +164,20 @@ fun RepositoryHead(
         val encodedBranch = URLEncoder.encode(
             currentBranch.value, StandardCharsets.UTF_8.toString()
         )
-        TextButton(onClick = {
-            if (currentScreen.value == RepositoryView.History) {
-                currentScreen.value = RepositoryView.Tree
-            } else {
-                currentScreen.value =
-                    RepositoryView.History
-            }
-        }) {
-            Text(
-                text = if (currentScreen.value == RepositoryView.History) "history" else "browser",
-                fontSize = 15.sp,
-                color = White,
-                modifier = Modifier,
-                fontFamily = customFontFamily,
-            )
-        }
+        /*  TextButton(onClick = {
+              if (currentScreen.value == RepositoryView.History) {
+                  currentScreen.value = RepositoryView.Tree
+              } else {
+                  currentScreen.value = RepositoryView.History
+              }
+          }) {
+              Text(
+                  text = if (currentScreen.value == RepositoryView.History) "history" else "browser",
+                  fontSize = 15.sp,
+                  color = White,
+                  modifier = Modifier,
+                  fontFamily = customFontFamily,
+              )
+          }*/
     }
 }

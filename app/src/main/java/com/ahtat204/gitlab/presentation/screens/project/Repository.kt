@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.ahtat204.gitlab.presentation.components.BranchesList
 import com.ahtat204.gitlab.presentation.components.FileBrowser
 import com.ahtat204.gitlab.presentation.components.PathsBreadCrumb
 import com.ahtat204.gitlab.presentation.components.RepositoryHead
@@ -104,7 +102,6 @@ fun RepositoryScreen(
 ) {
     if (projectPath.isEmpty()) return
     val currentScreen = remember { mutableStateOf(RepositoryView.Tree) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
     val currentBranch = remember { mutableStateOf<String?>(null) }
     val file = remember { mutableStateOf<String?>(null) }
@@ -136,7 +133,7 @@ fun RepositoryScreen(
 
                         if (currentBranch.value == null) currentBranch.value = rootRef
                         RepositoryHead(
-                            { showSheet = !showSheet },
+                            //{ showSheet = !showSheet },
                             currentBranch,
                             message,
                             repository?.repository?.tree?.lastCommit?.author?.name,
@@ -149,53 +146,40 @@ fun RepositoryScreen(
                 }
                 Spacer(modifier = Modifier.height(30.dp))
 
-                if (currentScreen.value == RepositoryView.History) {
-                    file.value = null
-                    currentBranch.value?.let {
-                        ProjectCommits(navController = navController, branch = it, id = projectPath)
-                    }
-                } else {
-                    PathsBreadCrumb(
-                        folders,
+                /*   if (currentScreen.value == RepositoryView.History) {
+                       file.value = null
+                       currentBranch.value?.let {
+                           ProjectCommits(navController = navController, branch = it, id = projectPath)
+                       }
+                   } else {*/
+                PathsBreadCrumb(
+                    folders,
+                    repositoryViewModel,
+                    projectPath,
+                    currentBranch,
+                    currentScreen
+                )
+                if (currentScreen.value == RepositoryView.Tree) {
+                    FileBrowser(
                         repositoryViewModel,
-                        projectPath,
                         currentBranch,
-                        currentScreen
+                        projectPath,
+                        repository,
+                        navController,
+                        currentScreen,
+                        file,
+                        folders
+
                     )
-                    if (currentScreen.value == RepositoryView.Tree) {
-                        FileBrowser(
-                            repositoryViewModel,
-                            currentBranch,
-                            projectPath,
-                            repository,
-                            navController,
-                            currentScreen,
-                            file,
-                            folders
-
-                        )
-                        file.value = null
-                    }
-                    if (currentScreen.value == RepositoryView.File) {
-                        FileScreen(projectPath, currentBranch.value, file)
-
-                    }
                 }
+                if (currentScreen.value == RepositoryView.File) {
+                    FileScreen(projectPath, currentBranch.value, file)
+
+                }
+
             }
 
-            if (showSheet) {
-                ModalBottomSheet(
-                    modifier = Modifier.fillMaxHeight(),
-                    onDismissRequest = { showSheet = false },
-                    sheetState = sheetState
-                ) {
-                    LaunchedEffect(currentBranch.value) {
-                        repositoryViewModel.loadRepositoryBranches(projectPath)
-                    }
-                    val branches by repositoryViewModel.branches.collectAsStateWithLifecycle()
-                    BranchesList(branches, repositoryViewModel, projectPath, currentBranch, x)
-                }
-            }
+
         }
     }
 

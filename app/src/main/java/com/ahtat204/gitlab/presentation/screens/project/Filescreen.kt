@@ -29,10 +29,10 @@ fun FileScreen(
 ) {
     if (Path.value.isNullOrEmpty()) return
     if (branch.isNullOrEmpty()) return
+    val file by viewModel.file.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         viewModel.loadRepositoryFile(project, Path.value as String, branch)
     }
-    val file by viewModel.file.collectAsStateWithLifecycle()
     Column(
         modifier = Modifier
             .border(
