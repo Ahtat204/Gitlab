@@ -20,7 +20,8 @@ set(TS_LANGUAGES
         "YAML:tree-sitter-yaml"
         "TYPESCRIPT:tree-sitter-typescript"
         "PROTO:tree-sitter-proto"
-
+        "SQL:tree-sitter-sql"
+        "BASH:tree-sitter-bash"
 
 )
 
@@ -64,28 +65,34 @@ project("gitlab")
 # used in the AndroidManifest.xml file.
 add_library(ts_bridge SHARED
         "${TREESITTER_DIR}/tree-sitter/lib/src/lib.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-json/src/parser.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src/scanner.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/scanner.c"
         "${TREESITTER_DIR}/tree-sitter-dockerfile/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-java/src/parser.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-go/src/parser.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-typescript/typescript/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-typescript/typescript/src/scanner.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-python/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-python/src/scanner.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-yaml/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-yaml/src/scanner.c"
 
         "${TREESITTER_DIR}/tree-sitter-proto/src/parser.c"
+
+        "${TREESITTER_DIR}/tree-sitter-sql/src/scanner.c"
+        "${TREESITTER_DIR}/tree-sitter-sql/src/parser.c"
+        
+        "${TREESITTER_DIR}/tree-sitter-bash/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-bash/src/scanner.c"
 
         include/utils.h
         src/utils.cpp
@@ -112,6 +119,8 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter-python/src"
         "${TREESITTER_DIR}/tree-sitter-yaml/src"
         "${TREESITTER_DIR}/tree-sitter-proto/src"
+        "${TREESITTER_DIR}/tree-sitter-sql/src"
+        "${TREESITTER_DIR}/tree-sitter-bash/src"
         "include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
