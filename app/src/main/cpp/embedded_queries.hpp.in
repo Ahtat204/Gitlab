@@ -1,0 +1,6 @@
+#pragma once
+#include<string_view>
+namespace queries{
+inline constexpr std::string_view JSON_HIGHLIGHT_QUERY=R"__SCM__(@JSON_HIGHLIGHT_QUERY@)__SCM__";
+inline constexpr std::string_view CSHARP_HIGHLIGHT_QUERY=R"__SCM__(@CSHARP_HIGHLIGHT_QUERY@)__SCM__";
+}

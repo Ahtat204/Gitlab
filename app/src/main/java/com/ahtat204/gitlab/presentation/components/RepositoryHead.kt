@@ -49,7 +49,7 @@ import java.nio.charset.StandardCharsets
  * @param parsedDateTime A relative timestamp string (e.g., "2 hours ago").
  * @param navController Navigation controller used to navigate to the commit history screen.
  * @param projectPath The unique path of the project whose repository is being displayed.
- * @param showHistory lambda to clear the LinkedHashMap
+ * @param currentScreen lambda to clear the LinkedHashMap
  *
  * ## Behavior
  * - Left section: A [TextButton] showing the branch icon and current branch name.
@@ -93,7 +93,7 @@ fun RepositoryHead(
     parsedDateTime: String,
     navController: NavController,
     projectPath: String,
-    showHistory : MutableState<Boolean>
+    currentScreen: MutableState<RepositoryView>
 ) {
     Row(
         modifier = Modifier
@@ -164,11 +164,15 @@ fun RepositoryHead(
             currentBranch.value, StandardCharsets.UTF_8.toString()
         )
         TextButton(onClick = {
-            //
-            showHistory.value= !showHistory.value
+            if (currentScreen.value == RepositoryView.History) {
+                currentScreen.value = RepositoryView.Tree
+            } else {
+                currentScreen.value =
+                    RepositoryView.History
+            }
         }) {
             Text(
-                text = if(showHistory.value==false)"history" else "browser",
+                text = if (currentScreen.value == RepositoryView.History) "history" else "browser",
                 fontSize = 15.sp,
                 color = White,
                 modifier = Modifier,

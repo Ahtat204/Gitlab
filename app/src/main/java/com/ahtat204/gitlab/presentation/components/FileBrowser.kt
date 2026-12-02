@@ -1,24 +1,21 @@
 package com.ahtat204.gitlab.presentation.components
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.ahtat204.gitlab.presentation.viewmodels.project.repository.BreadCrumb
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.Repository
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
 
@@ -73,41 +70,13 @@ fun FileBrowser(
     repositoryViewModel: RepositoryViewModel,
     currentBranch: MutableState<String?>,
     projectPath: String,
-    repository: Repository
+    repository: Repository,
+    navController: NavController,
+    currentScreen: MutableState<RepositoryView>,
+    currentFile: MutableState<String?>,
+    folders: BreadCrumb
 ) {
-    Row(
-        modifier = Modifier
-            .padding(21.dp, 0.dp)
-            .horizontalScroll(rememberScrollState())
-    ) {
-        repositoryViewModel.folders.collectAsState().value.forEach { (path, name) ->
-            Text(
-                text = "$name \b /", modifier = Modifier
-                    .offset((0).dp, ((-20).dp))
-                    .clickable(
-                        onClick = {
-                            val value = repositoryViewModel.folders.value[path]
-                            if (value == null) {
-                                repositoryViewModel.folders.value[path] = name
-                                if (repositoryViewModel.folders.value.size > 1) repositoryViewModel.folders.value.removeAfterKey(
-                                    path
-                                )
-                            } else {
-                                if (repositoryViewModel.folders.value.size > 1) repositoryViewModel.folders.value.removeAfterKey(
-                                    path
-                                )
-                            }
 
-                            repositoryViewModel.loadProjectRepository(
-                                projectPath = projectPath,
-                                branch = currentBranch.value,
-                                folderName = name,
-                                folderPath = path
-                            )
-                        })
-            )
-        }
-    }
     repository?.repository?.tree?.let {
         Column(
             modifier = Modifier
@@ -142,10 +111,15 @@ fun FileBrowser(
             }
             it.blobs.nodes?.let { files ->
                 files.forEach { file ->
-                    TreeItemCard(file)
+                    TreeItemCard(
+                        item = file,
+                        currentScreen = currentScreen, file = currentFile
+                    )
                 }
             }
+
         }
+
     }
 
 }
