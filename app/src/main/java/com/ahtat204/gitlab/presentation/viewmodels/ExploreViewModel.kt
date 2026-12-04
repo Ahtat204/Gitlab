@@ -18,9 +18,12 @@ class ExploreViewModel @Inject constructor(private val repository: ProjectReposi
     ViewModel() {
     private val _user = MutableStateFlow<User>(null)
     val user: StateFlow<User> get() = _user.asStateFlow()
-    fun loadUserByName(userName: String) {
+    fun search(input: String) {
         viewModelScope.launch {
-            repository.searchUserByName(userName).collect { _user.value = it }
+            repository.searchUsersByName(input).collect { _user.value = it }
+        }
+        viewModelScope.launch {
+            repository.searchProjectsByName(input).collect { }
         }
     }
 }

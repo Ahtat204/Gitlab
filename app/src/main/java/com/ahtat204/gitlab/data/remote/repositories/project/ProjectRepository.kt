@@ -87,5 +87,5 @@ interface ProjectRepository {
     ): Flow<GetUserProjectsByNameQuery.Data?>
 
     suspend fun searchProjectsByName(projectName: String): Flow<GetUserProjectsByNameQuery.Data>
-    suspend fun searchUserByName(username: String): Flow<SearchUserByNameQuery.Data>
+    suspend fun searchUsersByName(username: String): Flow<SearchUserByNameQuery.Data>
 }

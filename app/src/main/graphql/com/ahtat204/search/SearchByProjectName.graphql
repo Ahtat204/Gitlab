@@ -5,13 +5,10 @@ query SearchByProjectName($name:String!){
             startCursor
             endCursor
         }
-        edges {
-            cursor
-            node {
-                name
-                id
-                description
-            }
+        nodes {
+            name
+            id
+
         }
     }
 }

@@ -139,7 +139,7 @@ class ProjectRepositoryImpl @Inject constructor(
             .watch().mapAndHandleErrors()
     }
 
-    override suspend fun searchUserByName(username: String): Flow<SearchUserByNameQuery.Data> {
+    override suspend fun searchUsersByName(username: String): Flow<SearchUserByNameQuery.Data> {
         return apolloClient.query(SearchUserByNameQuery(username))
             .fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
     }
