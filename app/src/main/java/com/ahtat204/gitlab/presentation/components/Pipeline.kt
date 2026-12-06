@@ -34,11 +34,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.navigation.NavController
 import com.ahtat204.gitlab.R
 import com.ahtat204.gitlab.data.queries.GetProjectPipelinesQuery
 import com.ahtat204.gitlab.presentation.activities.ui.theme.Background
 import com.ahtat204.gitlab.presentation.activities.ui.theme.Orange
 import com.ahtat204.gitlab.presentation.activities.ui.theme.customFontFamily
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 
 typealias Pipeline = GetProjectPipelinesQuery.Node?
@@ -65,7 +68,7 @@ typealias Pipeline = GetProjectPipelinesQuery.Node?
  */
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun Pipeline(pipeline: Pipeline) {
+fun Pipeline(project: String, pipeline: Pipeline, navController: NavController) {
     if (pipeline == null) return
     val status = pipeline.status
     val name = pipeline.commit?.name ?: ""
@@ -76,9 +79,12 @@ fun Pipeline(pipeline: Pipeline) {
     val branch = if (ref.startsWith("refs")) pipeline.mergeRequest?.title else ref
     val formatedDuration = formatRelative(duration.toLong(), true)
     val trigger = pipeline.type
+    val encodedProject = URLEncoder.encode(project, StandardCharsets.UTF_8.toString())
+    val encodedPipeline = URLEncoder.encode(pipeline.id, StandardCharsets.UTF_8.toString())
     branch?.let {
         Card(
-            {}, modifier = Modifier
+            { navController.navigate("$encodedProject/pipeline/$encodedPipeline") },
+            modifier = Modifier
                 .height(120.dp)
                 .fillMaxSize()
                 .padding(0.dp, 10.dp)
