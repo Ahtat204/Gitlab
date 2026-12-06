@@ -2,12 +2,12 @@ package com.ahtat204.gitlab.data.remote.repositories.graphql
 
 import com.ahtat204.gitlab.data.queries.GetAllProjectsQuery
 import com.ahtat204.gitlab.data.queries.GetMyPersonalProjectsQuery
-import com.ahtat204.gitlab.data.queries.GetPipelineJobQuery
 import com.ahtat204.gitlab.data.queries.GetMyProfileQuery
+import com.ahtat204.gitlab.data.queries.GetPipelineJobQuery
 import com.ahtat204.gitlab.data.queries.GetProjectDetailsQuery
 import com.ahtat204.gitlab.data.queries.GetProjectIssuesQuery
-import com.ahtat204.gitlab.data.queries.GetProjectMergeRequestsQuery
 import com.ahtat204.gitlab.data.queries.GetProjectMembersQuery
+import com.ahtat204.gitlab.data.queries.GetProjectMergeRequestsQuery
 import com.ahtat204.gitlab.data.queries.GetProjectPipelineQuery
 import com.ahtat204.gitlab.data.queries.GetProjectPipelinesQuery
 import com.ahtat204.gitlab.data.queries.GetProjectRepositoryQuery.Data
@@ -26,25 +26,13 @@ import kotlinx.coroutines.flow.Flow
  * 1. **Minimize Memory Overhead**: Prevents the creation of multiple repository instances for different domains.
  * 2. **Centralize Data Logic**: Provides a single entry point for all queries, ensuring consistent caching policies.
  * 3. **Optimize Apollo Usage**: Facilitates cross-domain data consistency through Apollo's normalized cache.
- *
- * ### Contracts:
- * - [getAllProjects]: retrieves and Streams all projects the authenticated user has contributed to.
- * - [getProjectById]: Retrieves and streams a project overview for a given project (full description, star count, fork count, ...).
- * - [getProjectRepository]: Retrieves and streams  the repository tree (blobs, trees,...) for a given project.
- * - [getProjectCommits]: Retrieves and streams the repository commits for a given project.
- * - [getRepositoryBranches]: Retrieves and streams first 20 branches in a repository.
- * - [getProjectPipelines]: Retrieves and streams the CI/CD pipelines for a given project.
- * - [getProjectPipeline]: Retrieves and streams details for a specific pipeline, including its jobs.
- * - [getPipelineJob]: Retrieves and streams details for a specific CI job.
  * ### Key Responsibilities:
  * - **User Dashboard**: Fetching personal projects [getAllPersonalProjects] and user profile [getMyProfile].
  * - **Project Intelligence**: Retrieving detailed project statistics [getProjectById] and user-specific projects [getUserProjectsByName],Project Issues [getProjectIssues].
  * - **Project Intelligence**: Retrieving detailed project statistics [getProjectById] and user-specific projects [getUserProjectsByName], [getProjectMergeRequests]: Retrieves and streams first 20 merge request ina Gitlab Project in descending order by creation Date..
  * - **Repository Browsing**: Accessing file hierarchies [getProjectRepository] and commit histories [getProjectCommits].
  * - **Git Metadata**: Listing repository branches [getRepositoryBranches].
- * - **CI/CD Visibility**: Monitoring project pipelines [getProjectPipelines].
-
- *
+ * - **CI/CD Visibility**: Monitoring project pipelines [getProjectPipelines]. Retrieves and streams details for a specific CI job [getPipelineJob],Retrieves and streams details for a specific pipeline, including its jobs [getProjectPipeline]
  * ### Cache Strategy:
  * Implementations should prioritize Apollo's normalized cache to ensure snappy UI transitions
  * and minimize redundant network traffic. Manual invalidation is supported via [refresh].
@@ -116,6 +104,7 @@ interface GraphQlRepository {
     suspend fun getProjectMergeRequests(
         id: String, cursor: String? = null
     ): Flow<GetProjectMergeRequestsQuery.Data>
+
     /**
      * Streams a continuous Flow containing the CurrentUser Profile data.
      *

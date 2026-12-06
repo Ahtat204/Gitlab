@@ -12,10 +12,10 @@ import com.ahtat204.gitlab.data.queries.GetMyPersonalProjectsQuery
 import com.ahtat204.gitlab.data.queries.GetMyProfileQuery
 import com.ahtat204.gitlab.data.queries.GetPipelineJobQuery
 import com.ahtat204.gitlab.data.queries.GetProjectDetailsQuery
-import com.ahtat204.gitlab.data.queries.GetProjectPipelineQuery
 import com.ahtat204.gitlab.data.queries.GetProjectIssuesQuery
 import com.ahtat204.gitlab.data.queries.GetProjectMembersQuery
 import com.ahtat204.gitlab.data.queries.GetProjectMergeRequestsQuery
+import com.ahtat204.gitlab.data.queries.GetProjectPipelineQuery
 import com.ahtat204.gitlab.data.queries.GetProjectPipelinesQuery
 import com.ahtat204.gitlab.data.queries.GetProjectRepositoryQuery
 import com.ahtat204.gitlab.data.queries.GetRepositoryBranchesQuery
@@ -43,30 +43,18 @@ import javax.inject.Singleton
  * - **Reduce Allocation**: Single singleton instance injected across all ViewModels via Hilt.
  * - **Ensure Consistency**: All queries share the same [ApolloClient] instance and its normalized cache, facilitating real-time UI updates across the app.
  * - **Streamline DI**: Simplifies dependency injection configuration.
- *
  * ## Data Strategy
  * - **Reactive Streams**: Returns Kotlin [Flow] to provide real-time updates when the cache changes.
  * - **Normalized Caching**: Leverages Apollo's cache to minimize network requests and ensure data integrity.
  * - **Performance**: Annotated with [Singleton] to persist across the app's lifecycle without redundant object creation.
- * ## Responsibilities
- * - Fetch all projects contributed by the authenticated user.
- * - Access detailed project metadata including star counts, fork counts, and descriptions.
- * - Retrieve and monitor repository tree structures (files and directories).
- * - Fetch paginated commit histories and branch lists for a project repository.
- * - Stream project merge requests with support for pagination.
+ * ## Responsibilities....
  * - Provide detailed CI/CD pipeline and job information, with manual cache merging for pipelines.
- * - Handle errors gracefully with unified logging and structured concurrency.
- * ## Responsibilities
  * - Fetch all projects contributed by the authenticated user.
  * - Access detailed project metadata including star counts, fork counts, and descriptions.
  * - Retrieve and monitor repository tree structures (files and directories).
  * - Fetch paginated commit histories and branch lists for a project repository.
  * - Stream project merge requests with support for pagination.
  * - Handle errors gracefully with unified logging and structured concurrency.
- * - **Reactive Streams**: Returns Kotlin [Flow] to provide real-time updates when the cache changes using Apollo's [watch] mechanism.
- * - **Normalized Caching**: Leverages Apollo's cache to minimize network requests, support offline viewing, and ensure data integrity.
- * - **Performance**: Annotated with [Singleton] to persist across the app's lifecycle.
- *
  * @param apolloClient The primary GraphQL engine used for network transport and cache management.
  * ## Dependencies
  * - [ApolloClient]: Executes GraphQL queries and manages caching.
@@ -77,7 +65,14 @@ import javax.inject.Singleton
  * - [GetRepositoryCommitsQuery]
  * - [GetRepositoryBranchesQuery]
  * - [GetProjectPipelinesQuery]
+ * - [GetProjectPipelineQuery]
  * - [GetPipelineJobQuery]
+ * - [GetProjectMergeRequestsQuery]
+ * - [GetProjectIssuesQuery]
+ * - [GetMyProfileQuery]
+ * - [GetAllProjectsQuery]
+ * - [GetProjectMembersQuery]
+ * - [GetUserProjectsByNameQuery]
  * - Kotlin Coroutines Flow: Enables reactive, cancellable streams.
  * ### Usage example in ViewModel
  * <b>this applies to all methods</b>
@@ -707,6 +702,7 @@ class ApolloGraphQLRepository @Inject constructor(
             .fetchAndMergeMRs(apolloClient, id, cursor)
 
     }
+
     /**
      * Retrieves a paginated list of first 20 commits a given project repository .
      * Retrieves detailed information for a specific CI job.
