@@ -16,6 +16,7 @@ val mockedMembers = """
           "user": {
             "__typename": "User",
             "name": "Lahcen AHTAT",
+            "id":"gid://gitlab/User/1",
             "username": "Ahtat204",
             "bio": "Android Engineer & Systems Architecture enthusiast."
           }
@@ -27,6 +28,7 @@ val mockedMembers = """
           "user": {
             "__typename": "User",
             "name": "GitLab Bot",
+             "id":"gid://gitlab/User/1",
             "username": "project_101_bot",
             "bio": null
           }

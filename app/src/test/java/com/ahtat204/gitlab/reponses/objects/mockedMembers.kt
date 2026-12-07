@@ -22,6 +22,7 @@ val mockedMembers = Data(
                         __typename = "User",
                         name = "Lahcen AHTAT",
                         username = "Ahtat204",
+                        id = "gid://gitlab/User/1",
                         bio = "Android Engineer & Systems Architecture enthusiast."
                     )
                 ),
@@ -33,6 +34,7 @@ val mockedMembers = Data(
                         __typename = "User",
                         name = "GitLab Bot",
                         username = "project_101_bot",
+                        id = "gid://gitlab/User/1",
                         bio = "ML Engineer & C++ enthusiast."
                     )
                 )

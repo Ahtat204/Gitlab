@@ -6,6 +6,7 @@ query GetProjectMembers($project:ID!,$cursor:String){
                 id
                 user {
                     name
+                    id
                     username
                     bio
 
