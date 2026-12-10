@@ -1,4 +1,4 @@
-package com.ahtat204.gitlab.presentation.components.language.helpers
+package com.ahtat204.gitlab.presentation.components.code.helpers
 
 
 /**

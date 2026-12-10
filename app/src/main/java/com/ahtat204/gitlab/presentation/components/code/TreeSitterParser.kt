@@ -1,4 +1,4 @@
-package com.ahtat204.gitlab.presentation.components.language
+package com.ahtat204.gitlab.presentation.components.code
 
 /**
  * Supported programming and configuration languages for native Tree-sitter syntax highlighting.

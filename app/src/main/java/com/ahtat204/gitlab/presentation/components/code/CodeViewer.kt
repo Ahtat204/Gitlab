@@ -1,4 +1,4 @@
-package com.ahtat204.gitlab.presentation.components.language
+package com.ahtat204.gitlab.presentation.components.code
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ahtat204.gitlab.presentation.components.language.helpers.buildHighlightedText
+import com.ahtat204.gitlab.presentation.components.code.helpers.buildHighlightedText
 
 @Composable
 fun CodeViewer(code: String, language: Language, modifier: Modifier = Modifier) {

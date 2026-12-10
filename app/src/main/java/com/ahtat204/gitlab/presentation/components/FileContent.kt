@@ -1,8 +1,8 @@
 package com.ahtat204.gitlab.presentation.components
 
 import androidx.compose.runtime.Composable
-import com.ahtat204.gitlab.presentation.components.language.CodeViewer
-import com.ahtat204.gitlab.presentation.components.language.TreeSitterParser
+import com.ahtat204.gitlab.presentation.components.code.CodeViewer
+import com.ahtat204.gitlab.presentation.components.code.TreeSitterParser
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.File
 
 @Composable

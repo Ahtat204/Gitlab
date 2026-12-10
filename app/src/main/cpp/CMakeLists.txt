@@ -90,7 +90,7 @@ add_library(ts_bridge SHARED
 
         "${TREESITTER_DIR}/tree-sitter-sql/src/scanner.c"
         "${TREESITTER_DIR}/tree-sitter-sql/src/parser.c"
-        
+
         "${TREESITTER_DIR}/tree-sitter-bash/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-bash/src/scanner.c"
 
@@ -112,10 +112,10 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter/lib/src"
         "${TREESITTER_DIR}/tree-sitter-json/src"
         "${TREESITTER_DIR}/tree-sitter-c-sharp/src"
-        "${TREESITTER_DIR}/tree-sitter-c-dockerfile/src"
-        "${TREESITTER_DIR}/tree-sitter-c-java/src"
+        "${TREESITTER_DIR}/tree-sitter-dockerfile/src"
+        "${TREESITTER_DIR}/tree-sitter-java/src"
         "${TREESITTER_DIR}/tree-sitter-typescript/typescript/src"
-        "${TREESITTER_DIR}/tree-sitter-c-go/src"
+        "${TREESITTER_DIR}/tree-sitter-go/src"
         "${TREESITTER_DIR}/tree-sitter-python/src"
         "${TREESITTER_DIR}/tree-sitter-yaml/src"
         "${TREESITTER_DIR}/tree-sitter-proto/src"

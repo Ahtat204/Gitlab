@@ -1,9 +1,9 @@
-package com.ahtat204.gitlab.presentation.components.language.helpers
+package com.ahtat204.gitlab.presentation.components.code.helpers
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
-import com.ahtat204.gitlab.presentation.components.language.Language
-import com.ahtat204.gitlab.presentation.components.language.TreeSitterParser.nativeParser
+import com.ahtat204.gitlab.presentation.components.code.Language
+import com.ahtat204.gitlab.presentation.components.code.TreeSitterParser.nativeParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -11,7 +11,7 @@ suspend fun buildHighlightedText(sourceCode: String, language: Language): Annota
     withContext(Dispatchers.Default) {
         //val rawSpans = parseJsonToSExp(sourceCode)
         val rawSpans = nativeParser(sourceCode.toByteArray(), language.id)
-        if (rawSpans == null) return@withContext AnnotatedString(sourceCode)
+        if (rawSpans?.isEmpty() == true) return@withContext AnnotatedString(sourceCode)
         val byteToChar = buildUtf8ByteToCharMap(sourceCode)
         buildAnnotatedString {
             append(sourceCode)
