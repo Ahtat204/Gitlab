@@ -14,7 +14,7 @@ LanguageRegistry& LanguageRegistry::instance()
     return registry;
 }
 
-LanguageEntry*  LanguageRegistry::get(int lang_id)
+LanguageEntry*  LanguageRegistry::get(const uint16_t lang_id)
 {
     try {
         if (lang_id < 0 || static_cast<size_t>(lang_id) >= entries.size()) {

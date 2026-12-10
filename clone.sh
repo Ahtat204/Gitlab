@@ -18,6 +18,7 @@ GRAMMARS=(
   "tree-sitter-c-sharp|https://github.com/tree-sitter/tree-sitter-c-sharp.git|v0.23.1"
   "tree-sitter-java|https://github.com/tree-sitter/tree-sitter-java.git|v0.23.5"
   "tree-sitter-typescript|https://github.com/tree-sitter/tree-sitter-typescript.git|v0.23.2"
+  "tree-sitter-javascript|https://github.com/tree-sitter/tree-sitter-javascript.git|v0.23.1"
   "tree-sitter-python|https://github.com/tree-sitter/tree-sitter-python.git|v0.23.6"
   "tree-sitter-go|https://github.com/tree-sitter/tree-sitter-go.git|v0.23.4"
   "tree-sitter-yaml|https://github.com/tree-sitter-grammars/tree-sitter-yaml.git|v0.7.0"

@@ -19,7 +19,8 @@ enum class Language(val extension: String, val id: Int) {
     TYPESCRIPT(".ts", 7),
     PROTO(".proto", 8),
     SQL(".sql", 9),
-    BASH(".sh", 10)
+    BASH(".sh", 10),
+    JAVASCRIPT(".js", 11)
 }
 
 /**

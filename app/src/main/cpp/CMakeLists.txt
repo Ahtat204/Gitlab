@@ -18,10 +18,10 @@ set(TS_LANGUAGES
         "GO:tree-sitter-go"
         "PYTHON:tree-sitter-python"
         "YAML:tree-sitter-yaml"
-        "TYPESCRIPT:tree-sitter-typescript"
         "PROTO:tree-sitter-proto"
         "SQL:tree-sitter-sql"
         "BASH:tree-sitter-bash"
+        "JAVASCRIPT:tree-sitter-javascript"
 
 )
 
@@ -41,8 +41,26 @@ foreach (ENTRY IN LISTS TS_LANGUAGES)
             "    inline constexpr std::string_view ${LANG_ID} = R\"TS_DELIM(${SCM_CONTENT})TS_DELIM\";\n"
     )
 endforeach ()
+## to concatenate typescript and javascript scm files since it's the industry standard to load both in case of reading javascript
+set(TYPESCRIPT "TYPESCRIPT:tree-sitter-typescript")
+string(REPLACE ":" ";" ENTRY_TS "${TYPESCRIPT}")
+list(GET ENTRY_TS 0 LANG_ID)
+list(GET ENTRY_TS 1 LANG_DIR)
+set(SCM_PATH "${TREESITTER_DIR}/${LANG_DIR}/queries/highlights.scm")
+set(SCM_EXTRA_PATH "${TREESITTER_DIR}/tree-sitter-javascript/queries/highlights.scm")
 
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SCM_PATH}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SCM_EXTRA_PATH}")
+
+file(READ "${SCM_PATH}" SCM_CONTENT)
+file(READ "${SCM_EXTRA_PATH}" SCM_EXTRA_CONTENT)
+
+string(CONCAT SCM_CONTENT "${SCM_CONTENT}\n${SCM_EXTRA_CONTENT}")
+file(APPEND "${GENERATED_HPP}"
+        "    inline constexpr std::string_view ${LANG_ID} = R\"TS_DELIM(${SCM_CONTENT})TS_DELIM\";\n"
+)
 file(APPEND "${GENERATED_HPP}" "} // namespace queries\n")
+###end of file writing
 include(FetchContent)
 # Declares the project name. The project name can be accessed via ${ PROJECT_NAME},
 # Since this is the top level CMakeLists.txt, the project name is also accessible
@@ -94,6 +112,9 @@ add_library(ts_bridge SHARED
         "${TREESITTER_DIR}/tree-sitter-bash/src/parser.c"
         "${TREESITTER_DIR}/tree-sitter-bash/src/scanner.c"
 
+        "${TREESITTER_DIR}/tree-sitter-javascript/src/parser.c"
+        "${TREESITTER_DIR}/tree-sitter-javascript/src/scanner.c"
+
         include/utils.h
         src/utils.cpp
         include/jni_parser.h
@@ -121,6 +142,8 @@ target_include_directories(ts_bridge PRIVATE
         "${TREESITTER_DIR}/tree-sitter-proto/src"
         "${TREESITTER_DIR}/tree-sitter-sql/src"
         "${TREESITTER_DIR}/tree-sitter-bash/src"
+        "${TREESITTER_DIR}/tree-sitter-javascript/src"
+
         "include"
         "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
