@@ -13,7 +13,7 @@ mkdir -p "$TARGET"
 # Format: "dir_name|repo_url|pinned_tag_or_commit"
 GRAMMARS=(
   "tree-sitter|https://github.com/tree-sitter/tree-sitter.git|v0.25.3"
-  "tree-sitter-dockerfile|https://github.com/camdencheek/tree-sitter-dockerfile.git|v0.2.0"
+  "tree-sitter-dockerfile|https://github.com/loganprice/tree-sitter-docker.git|main"
   "tree-sitter-json|https://github.com/tree-sitter/tree-sitter-json.git|v0.24.8"
   "tree-sitter-c-sharp|https://github.com/tree-sitter/tree-sitter-c-sharp.git|v0.23.1"
   "tree-sitter-java|https://github.com/tree-sitter/tree-sitter-java.git|v0.23.5"

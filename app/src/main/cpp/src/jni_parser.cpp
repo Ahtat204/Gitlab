@@ -58,9 +58,10 @@ Java_com_ahtat204_gitlab_presentation_components_code_TreeSitterParser_nativePar
                                        static_cast<uint32_t>(length));
     env->ReleaseByteArrayElements(code, data, 0);
     const TSNode root = ts_tree_root_node(tree);
-    uint32_t errorOffset = 0;
-    TSQueryError errorType = TSQueryErrorNone;
-    TSQuery *query = entry->get_or_compile();
+    uint32_t error_offset ;
+    TSQueryError error_type;
+    const TSQuery *query = entry->get_or_compile();
+   
     /*TSQuery* query = ts_query_new(
         lang,
         JSON_HIGHLIGHT_QUERY.data(),
