@@ -24,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +34,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.ahtat204.gitlab.presentation.components.BranchesList
 import com.ahtat204.gitlab.presentation.components.FileBrowser
+import com.ahtat204.gitlab.presentation.components.PathsBreadCrumb
 import com.ahtat204.gitlab.presentation.components.RepositoryHead
+import com.ahtat204.gitlab.presentation.components.RepositoryView
 import com.ahtat204.gitlab.presentation.components.TreeItemCard
 import com.ahtat204.gitlab.presentation.components.iso8601ToRelative
 import com.ahtat204.gitlab.presentation.viewmodels.project.repository.RepositoryViewModel
@@ -102,14 +103,15 @@ fun RepositoryScreen(
     repositoryViewModel: RepositoryViewModel = hiltViewModel()
 ) {
     if (projectPath.isEmpty()) return
-    rememberCoroutineScope()
-    val history = remember { mutableStateOf(false) }
+    val currentScreen = remember { mutableStateOf(RepositoryView.Tree) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
     val currentBranch = remember { mutableStateOf<String?>(null) }
+    val file = remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         repositoryViewModel.loadProjectRepository(projectPath, currentBranch.value)
     }
+    val folders by repositoryViewModel.folders.collectAsStateWithLifecycle()
     var bIsRefreshing by remember { mutableStateOf(false) }
     val state = rememberPullToRefreshState()
     val repository by repositoryViewModel.repository.collectAsStateWithLifecycle()
@@ -141,18 +143,42 @@ fun RepositoryScreen(
                             parsedDateTime,
                             navController,
                             projectPath,
-                            history
+                            currentScreen
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(30.dp))
 
-                if (!history.value) {
-                    FileBrowser(repositoryViewModel, currentBranch, projectPath, repository)
-                }
-                if (history.value) {
+                if (currentScreen.value == RepositoryView.History) {
+                    file.value = null
                     currentBranch.value?.let {
                         ProjectCommits(navController = navController, branch = it, id = projectPath)
+                    }
+                } else {
+                    PathsBreadCrumb(
+                        folders,
+                        repositoryViewModel,
+                        projectPath,
+                        currentBranch,
+                        currentScreen
+                    )
+                    if (currentScreen.value == RepositoryView.Tree) {
+                        FileBrowser(
+                            repositoryViewModel,
+                            currentBranch,
+                            projectPath,
+                            repository,
+                            navController,
+                            currentScreen,
+                            file,
+                            folders
+
+                        )
+                        file.value = null
+                    }
+                    if (currentScreen.value == RepositoryView.File) {
+                        FileScreen(projectPath, currentBranch.value, file)
+
                     }
                 }
             }
