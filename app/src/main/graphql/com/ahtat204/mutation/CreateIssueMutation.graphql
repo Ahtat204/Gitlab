@@ -1,0 +1,9 @@
+mutation CreateIssueMutation($issue:CreateIssueInput!){
+    createIssue(input:$issue ){
+        issue {
+            id
+            title
+            createdAt
+        }
+    }
+}

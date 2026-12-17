@@ -13,6 +13,7 @@ import com.ahtat204.gitlab.data.queries.GetProjectRepositoryQuery.Data
 import com.ahtat204.gitlab.data.queries.GetRepositoryBranchesQuery
 import com.ahtat204.gitlab.data.queries.GetRepositoryCommitsQuery
 import com.ahtat204.gitlab.data.queries.GetUserProjectsByNameQuery
+import com.ahtat204.gitlab.data.queries.type.CreateIssueInput
 import com.ahtat204.gitlab.data.queries.type.PipelineStatusEnum
 import com.apollographql.apollo.api.Operation
 import kotlinx.coroutines.flow.Flow
@@ -194,4 +195,6 @@ interface GraphQlRepository {
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is canceled.
      */
     suspend fun getAllMyContributedProjects(cursor: String? = null): Flow<GetMyContributedProjectsQuery.Data>
+
+    suspend fun createIssue(issue: CreateIssueInput): Boolean
 }
