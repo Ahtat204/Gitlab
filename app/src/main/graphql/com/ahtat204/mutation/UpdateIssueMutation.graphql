@@ -1,0 +1,12 @@
+mutation UpdateIssueMutation($input:UpdateIssueInput!){
+    updateIssue(input: $input){
+        issue {
+            id
+            updatedAt
+            updatedBy {
+                id
+                username
+            }
+        }
+    }
+}
