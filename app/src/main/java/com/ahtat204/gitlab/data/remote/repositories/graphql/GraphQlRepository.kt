@@ -33,7 +33,7 @@ interface GraphQlRepository {
      * @return A reactive stream emitting the user's personal project collection metadata.
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is cancelled.
      */
-    suspend fun getAllProjects(): Flow<GetMyPersonalProjectsQuery.Data>
+    suspend fun getAllProjects(isOffline: Boolean = false): Flow<GetMyPersonalProjectsQuery.Data>
 
     /**
      * Retrieves and monitors a comprehensive overview of a single project.
@@ -45,7 +45,10 @@ interface GraphQlRepository {
      * @return A reactive stream emitting the project overview dataset, or null if the project is unavailable.
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is cancelled.
      */
-    suspend fun getProjectById(id: String): Flow<GetProjectDetailsQuery.Data?>
+    suspend fun getProjectById(
+        id: String,
+        isOffline: Boolean = false
+    ): Flow<GetProjectDetailsQuery.Data?>
 
     /**
      * Streams the structural file hierarchy (directories and files) for a specific path and branch.
@@ -56,7 +59,12 @@ interface GraphQlRepository {
      * @return A reactive stream emitting the repository tree layer layout, or null if invalid or inaccessible.
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is cancelled.
      */
-    suspend fun getProjectRepository(id: String, branch: String?, path: String? = null): Flow<Data?>
+    suspend fun getProjectRepository(
+        id: String,
+        branch: String?,
+        path: String? = null,
+        isOffline: Boolean = false
+    ): Flow<Data?>
 
     /**
      * Retrieves a paginated chunk of available reference branches within a repository.
@@ -67,7 +75,7 @@ interface GraphQlRepository {
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is cancelled.
      */
     suspend fun getRepositoryBranches(
-        project: String, skip: Int
+        project: String, skip: Int, isOffline: Boolean = false
     ): Flow<GetRepositoryBranchesQuery.Data>
 
     /**
@@ -82,7 +90,7 @@ interface GraphQlRepository {
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is canceled.
      */
     suspend fun getProjectCommits(
-        id: String, branch: String, cursor: String?
+        id: String, branch: String, cursor: String?, isOffline: Boolean = false
     ): Flow<GetRepositoryCommitsQuery.Data?>
 
     /**
@@ -90,7 +98,8 @@ interface GraphQlRepository {
      * @return A reactive stream emitting the Authenticated User's profile details
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is canceled.
      */
-    fun getMyProfile(): Flow<GetMyProfileQuery.Data>
+    fun getMyProfile(isOffline: Boolean = false): Flow<GetMyProfileQuery.Data>
+
     /**
      * Streams all projects belonging to a specific user identified by their username.
      *
@@ -99,6 +108,6 @@ interface GraphQlRepository {
      * @throws kotlinx.coroutines.CancellationException if the collection coroutine scope is cancelled.
      */
     suspend fun getUserProjectsByName(
-        userName: String
+        userName: String, isOffline: Boolean = false
     ): Flow<GetUserProjectsByNameQuery.Data?>
 }

@@ -190,7 +190,7 @@ Gitlab/
 │           │       │   │   ├── ApolloModule.kt
 │           │       │   │   ├── OkHttpModule.kt
 │           │       │   │   ├── ProfileRepositoryModule.kt
-│           │       │   │   ├── ProjectRepositoryModule.kt
+│           │       │   │   ├── GraphqlModule.kt
 │           │       │   │   └── UserRepositoryModule.kt
 │           │       │   ├── models/
 │           │       │   │   ├── MergeRequest.kt

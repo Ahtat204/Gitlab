@@ -9,6 +9,7 @@ import com.ahtat204.gitlab.data.queries.GetRepositoryBranchesQuery
 import com.ahtat204.gitlab.data.queries.GetRepositoryCommitsQuery
 import com.ahtat204.gitlab.data.queries.GetUserProjectsByNameQuery
 import com.ahtat204.gitlab.data.remote.repositories.mapAndHandleErrors
+import com.ahtat204.gitlab.domain.di.OfflineApolloClient
 import com.ahtat204.gitlab.domain.di.OnlineApolloClient
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.annotations.ApolloExperimental
@@ -35,12 +36,13 @@ import javax.inject.Singleton
  * - **Normalized Caching**: Leverages Apollo's cache to minimize network requests and ensure data integrity.
  * - **Performance**: Annotated with [Singleton] to persist across the app's lifecycle without redundant object creation.
  *
- * @param apolloClient The primary GraphQL engine used for network transport and cache management.
+ * @param online The primary GraphQL engine used for network transport and cache management.
  * @author Lahcen AHTAT
  */
 @Singleton
 class ApolloGraphQLRepository @Inject constructor(
-    @OnlineApolloClient private val apolloClient: ApolloClient
+    @OnlineApolloClient private val online: ApolloClient,
+    @OfflineApolloClient private val offline: ApolloClient
 ) : GraphQlRepository {
     /**
      * Streams all projects the authenticated user has contributed to.
@@ -94,8 +96,8 @@ class ApolloGraphQLRepository @Inject constructor(
      * ```
      */
     @OptIn(ApolloExperimental::class)
-    override suspend fun getAllProjects(): Flow<GetMyPersonalProjectsQuery.Data> =
-        apolloClient.query(GetMyPersonalProjectsQuery()).fetchPolicy(FetchPolicy.CacheFirst).watch()
+    override suspend fun getAllProjects(isOffline: Boolean): Flow<GetMyPersonalProjectsQuery.Data> =
+        online.query(GetMyPersonalProjectsQuery()).fetchPolicy(FetchPolicy.CacheFirst).watch()
             .mapAndHandleErrors()
 
     /**
@@ -133,8 +135,11 @@ class ApolloGraphQLRepository @Inject constructor(
      *         description
      *         }
      */
-    override suspend fun getProjectById(id: String): Flow<GetProjectDetailsQuery.Data?> {
-        return apolloClient.query(GetProjectDetailsQuery(id)).fetchPolicy(FetchPolicy.CacheFirst)
+    override suspend fun getProjectById(
+        id: String,
+        isOffline: Boolean
+    ): Flow<GetProjectDetailsQuery.Data?> {
+        return online.query(GetProjectDetailsQuery(id)).fetchPolicy(FetchPolicy.CacheFirst)
             .watch().mapAndHandleErrors()
     }
 
@@ -171,8 +176,8 @@ class ApolloGraphQLRepository @Inject constructor(
      *     }
      * ```
      */
-    override fun getMyProfile(): Flow<GetMyProfileQuery.Data> {
-        return apolloClient.query(GetMyProfileQuery()).fetchPolicy(FetchPolicy.CacheFirst).watch()
+    override fun getMyProfile(isOffline: Boolean): Flow<GetMyProfileQuery.Data> {
+        return online.query(GetMyProfileQuery()).fetchPolicy(FetchPolicy.CacheFirst).watch()
             .mapAndHandleErrors()
     }
 
@@ -228,14 +233,14 @@ class ApolloGraphQLRepository @Inject constructor(
      * ```
      */
     override suspend fun getProjectCommits(
-        id: String, branch: String, cursor: String?
+        id: String, branch: String, cursor: String?, isOffline: Boolean
     ): Flow<GetRepositoryCommitsQuery.Data?> {
-        return apolloClient.query(
+        return online.query(
             GetRepositoryCommitsQuery(
                 id, branch = branch, cursor = Optional.presentIfNotNull(cursor)
             )
         ).fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
-            .fetchAndMergeCommits(client = apolloClient, branch, id, cursor)
+            .fetchAndMergeCommits(client = online, branch, id, cursor)
     }
 
     /**
@@ -263,9 +268,9 @@ class ApolloGraphQLRepository @Inject constructor(
      * ```
      */
     override suspend fun getRepositoryBranches(
-        project: String, skip: Int
+        project: String, skip: Int, isOffline: Boolean
     ): Flow<GetRepositoryBranchesQuery.Data> {
-        return apolloClient.query(GetRepositoryBranchesQuery(project, skip))
+        return online.query(GetRepositoryBranchesQuery(project, skip))
             .fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
     }
 
@@ -307,9 +312,9 @@ class ApolloGraphQLRepository @Inject constructor(
      * ```
      */
     override suspend fun getProjectRepository(
-        id: String, branch: String?, path: String?
+        id: String, branch: String?, path: String?, isOffline: Boolean
     ): Flow<GetProjectRepositoryQuery.Data?> {
-        return apolloClient.query(
+        return online.query(
             GetProjectRepositoryQuery(
                 id,
                 branch = Optional.presentIfNotNull(branch),
@@ -332,9 +337,9 @@ class ApolloGraphQLRepository @Inject constructor(
      * - Throws [kotlinx.coroutines.CancellationException] if the collection coroutine scope is cancelled.
      */
     override suspend fun getUserProjectsByName(
-        userName: String
+        userName: String, isOffline: Boolean
     ): Flow<GetUserProjectsByNameQuery.Data?> {
-        return apolloClient.query(GetUserProjectsByNameQuery(userName))
+        return online.query(GetUserProjectsByNameQuery(userName))
             .fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
     }
 }

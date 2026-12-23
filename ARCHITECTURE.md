@@ -55,7 +55,6 @@ flowchart TB
 
     LauncherActivity --> AuthActivity
     LauncherActivity --> MainActivity
-    
     AuthActivity --> AuthUseCase
     MainActivity --> HomeScreen
     HomeScreen --> ProjectsScreen
@@ -63,25 +62,20 @@ flowchart TB
     HomeScreen --> IssuesScreen
     HomeScreen --> ProfileScreen
     HomeScreen --> PersonalProjectsScreen
-
     ProjectsScreen --> ProjectUseCase
     MergeRequestsScreen --> ProjectUseCase
     IssuesScreen --> ProjectUseCase
     PersonalProjectsScreen --> ProjectUseCase
     ProfileScreen --> AuthUseCase
-
     ProjectUseCase --> ProjectRepository
     AuthUseCase --> AuthRepository
     AuthUseCase --> OAuthFlow
-
     ProjectRepository --> ApolloClient
     AuthRepository --> SecureStorage
     AuthRepository --> OAuthFlow
-
     ApolloClient --> AuthInterceptor
     AuthInterceptor --> SecureStorage
     AuthInterceptor --> GitLabAPI
-
     OAuthFlow --> GitLabOAuth
     GitLabAPI --> GitLabGraphQL
 ```
@@ -489,7 +483,7 @@ Hilt module that provides the Apollo GraphQL client instance with authentication
 @Module
 @InstallIn(SingletonComponent::class)
 object ApolloModule {
-    
+
     @Provides
     @Singleton
     fun provideApolloClient(
@@ -524,7 +518,7 @@ class AuthenticationInterceptor(
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
         val token = secureStorage.getAccessToken()
-        
+
         val authenticatedRequest = if (token != null) {
             originalRequest.newBuilder()
                 .addHeader("Authorization", "Bearer $token")
@@ -532,7 +526,7 @@ class AuthenticationInterceptor(
         } else {
             originalRequest
         }
-        
+
         return chain.proceed(authenticatedRequest)
     }
 }
@@ -580,28 +574,28 @@ Concrete implementation of ProjectRepository using Apollo GraphQL client.
 
 ```graphql
 query ProjectsList($page: Int!, $perPage: Int!) {
-  projects(first: $perPage, after: $page) {
-    edges {
-      node {
-        id
-        name
-        description
-        visibility
-        starCount
-        owner {
-          id
-          username
-          name
-          avatarUrl
+    projects(first: $perPage, after: $page) {
+        edges {
+            node {
+                id
+                name
+                description
+                visibility
+                starCount
+                owner {
+                    id
+                    username
+                    name
+                    avatarUrl
+                }
+                lastActivityAt
+            }
         }
-        lastActivityAt
-      }
+        pageInfo {
+            hasNextPage
+            endCursor
+        }
     }
-    pageInfo {
-      hasNextPage
-      endCursor
-    }
-  }
 }
 ```
 
@@ -611,49 +605,49 @@ query ProjectsList($page: Int!, $perPage: Int!) {
 
 ```graphql
 query GetProjectDetails($id: ID!) {
-  project(id: $id) {
-    id
-    name
-    description
-    visibility
-    starCount
-    forkCount
-    url
-    owner {
-      id
-      username
-      name
-      avatarUrl
-    }
-    mergeRequests(state: opened) {
-      edges {
-        node {
-          id
-          iid
-          title
-          state
-          author {
+    project(id: $id) {
+        id
+        name
+        description
+        visibility
+        starCount
+        forkCount
+        url
+        owner {
+            id
             username
+            name
             avatarUrl
-          }
         }
-      }
-    }
-    issues(state: opened) {
-      edges {
-        node {
-          id
-          iid
-          title
-          state
-          author {
-            username
-            avatarUrl
-          }
+        mergeRequests(state: opened) {
+            edges {
+                node {
+                    id
+                    iid
+                    title
+                    state
+                    author {
+                        username
+                        avatarUrl
+                    }
+                }
+            }
         }
-      }
+        issues(state: opened) {
+            edges {
+                node {
+                    id
+                    iid
+                    title
+                    state
+                    author {
+                        username
+                        avatarUrl
+                    }
+                }
+            }
+        }
     }
-  }
 }
 ```
 
@@ -668,17 +662,16 @@ sequenceDiagram
     participant GC as GitLab OAuth Console
     participant GA as GitLab API
     participant S as SecureTokenStorage
-
-    U->>A: Tap "Login with GitLab"
-    A->>GC: Open OAuth authorization URL
-    GC->>U: Request user login & permission
-    U->>GC: Grant permission
-    GC->>A: Redirect with authorization code
-    A->>GA: Exchange code for access token
-    GA-->>A: Return access token & refresh token
-    A->>S: Encrypt and store tokens
-    S-->>A: Tokens saved
-    A->>U: Navigate to MainActivity
+    U ->> A: Tap "Login with GitLab"
+    A ->> GC: Open OAuth authorization URL
+    GC ->> U: Request user login & permission
+    U ->> GC: Grant permission
+    GC ->> A: Redirect with authorization code
+    A ->> GA: Exchange code for access token
+    GA -->> A: Return access token & refresh token
+    A ->> S: Encrypt and store tokens
+    S -->> A: Tokens saved
+    A ->> U: Navigate to MainActivity
 ```
 
 #### OAuth Configuration
@@ -700,7 +693,7 @@ object OAuthConfig {
 
 #### ProjectRepositoryModule
 
-*com/ahtat204/gitlab/domain/di/ProjectRepositoryModule.kt*
+*com/ahtat204/gitlab/domain/di/GraphqlModule.kt*
 
 Hilt module providing repository implementations.
 
@@ -708,7 +701,7 @@ Hilt module providing repository implementations.
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ProjectRepositoryModule {
-    
+
     @Binds
     abstract fun bindProjectRepository(
         impl: ProjectRepositoryImpl
@@ -730,22 +723,21 @@ sequenceDiagram
     participant AI as AuthenticationInterceptor
     participant AC as ApolloClient
     participant GA as GitLab GraphQL API
-
-    U->>PS: Open Projects screen
-    PS->>VM: fetchProjects()
-    VM->>UC: invoke(page=1, perPage=20)
-    UC->>R: getProjects(1, 20)
-    R->>AC: Execute ProjectsList query
-    AC->>AI: Intercept request
-    AI->>AI: Add Authorization header
-    AC->>GA: POST /api/graphql
-    GA-->>AC: Return projects data
-    AC-->>R: Parsed response
-    R-->>UC: List<Project>
-    UC-->>VM: Result.success(projects)
-    VM->>VM: Update projects StateFlow
-    PS->>PS: Recompose with new data
-    PS-->>U: Display projects
+    U ->> PS: Open Projects screen
+    PS ->> VM: fetchProjects()
+    VM ->> UC: invoke(page=1, perPage=20)
+    UC ->> R: getProjects(1, 20)
+    R ->> AC: Execute ProjectsList query
+    AC ->> AI: Intercept request
+    AI ->> AI: Add Authorization header
+    AC ->> GA: POST /api/graphql
+    GA -->> AC: Return projects data
+    AC -->> R: Parsed response
+    R -->> UC: List<Project>
+    UC -->> VM: Result.success(projects)
+    VM ->> VM: Update projects StateFlow
+    PS ->> PS: Recompose with new data
+    PS -->> U: Display projects
 ```
 
 ### Authentication Flow
@@ -760,24 +752,23 @@ sequenceDiagram
     participant TS as SecureTokenStorage
     participant GO as GitLab OAuth
     participant GA as GitLab API
-
-    U->>AA: Tap Login
-    AA->>AVM: initiateOAuthFlow()
-    AVM->>GO: Open OAuth URL
-    GO->>U: Show login screen
-    U->>GO: Enter credentials
-    GO->>AA: Redirect with auth code
-    AA->>AVM: handleOAuthCallback(code)
-    AVM->>AU: invoke(code)
-    AU->>AR: exchangeCodeForToken(code)
-    AR->>GA: POST /oauth/token
-    GA-->>AR: {access_token, refresh_token}
-    AR->>TS: saveAccessToken(token)
-    AR->>TS: saveRefreshToken(token)
-    TS-->>AR: Encrypted storage complete
-    AR-->>AU: Success
-    AU-->>AVM: Result.success()
-    AVM->>AA: Navigate to MainActivity
+    U ->> AA: Tap Login
+    AA ->> AVM: initiateOAuthFlow()
+    AVM ->> GO: Open OAuth URL
+    GO ->> U: Show login screen
+    U ->> GO: Enter credentials
+    GO ->> AA: Redirect with auth code
+    AA ->> AVM: handleOAuthCallback(code)
+    AVM ->> AU: invoke(code)
+    AU ->> AR: exchangeCodeForToken(code)
+    AR ->> GA: POST /oauth/token
+    GA -->> AR: {access_token, refresh_token}
+    AR ->> TS: saveAccessToken(token)
+    AR ->> TS: saveRefreshToken(token)
+    TS -->> AR: Encrypted storage complete
+    AR -->> AU: Success
+    AU -->> AVM: Result.success()
+    AVM ->> AA: Navigate to MainActivity
 ```
 
 ## Build Configuration

@@ -1,6 +1,5 @@
 package com.ahtat204.gitlab.domain.di
 
-import android.util.Log
 import com.ahtat204.gitlab.data.queries.cache.Cache.cache
 import com.ahtat204.gitlab.domain.usecase.authentication.constants.AuthConfig.GRAPHQL_URL
 import com.ahtat204.gitlab.domain.usecase.authentication.constants.Tokens
@@ -12,7 +11,6 @@ import com.apollographql.apollo.network.http.DefaultHttpEngine
 import com.apollographql.apollo.network.http.HttpNetworkTransport
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.fetchPolicy
-import com.apollographql.cache.normalized.logCacheMisses
 import com.apollographql.cache.normalized.memory.MemoryCacheFactory
 import com.apollographql.cache.normalized.sql.SqlNormalizedCacheFactory
 import dagger.Module
@@ -63,7 +61,7 @@ object ApolloModule {
     private val memoryCacheFactory = MemoryCacheFactory(
         maxSizeBytes = 20 * 1024 * 1024, expireAfterMillis = 600000
     )
-    private val sqliteCacheFactory = SqlNormalizedCacheFactory("offline_database")
+    private val sqliteCacheFactory = SqlNormalizedCacheFactory("gitlab_database")
 
     /**
      * Provides a singleton [ApolloClient] configured for GitLab GraphQL API.
@@ -81,7 +79,6 @@ object ApolloModule {
         val networkTransport = HttpNetworkTransport.Builder().httpEngine(httpEngine)
             .httpRequestComposer(requestComposer).build()
         return ApolloClient.Builder().networkTransport(networkTransport)
-            .logCacheMisses({ Log.e("cacheMiss", it) })
             .cache(normalizedCacheFactory = memoryCacheFactory, writeToCacheAsynchronously = true)
             .retryOnError { isConnected() }.failFastIfOffline(true).build()
     }

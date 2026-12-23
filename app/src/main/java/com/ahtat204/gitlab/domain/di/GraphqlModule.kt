@@ -36,7 +36,7 @@ import dagger.hilt.android.components.ViewModelComponent
  */
 @Module
 @InstallIn(ViewModelComponent::class)
-abstract class ProjectRepositoryModule {
+abstract class GraphqlModule {
     /**
      * Binds [ApolloGraphQLRepository] as the concrete implementation of [GraphQlRepository].<br>
      * @param impl The injected implementation.
@@ -44,5 +44,5 @@ abstract class ProjectRepositoryModule {
      *
      */
     @Binds
-    abstract fun provideProjectRepository(impl: ApolloGraphQLRepository): GraphQlRepository
+    abstract fun provideGraphqlRepository(impl: ApolloGraphQLRepository): GraphQlRepository
 }
