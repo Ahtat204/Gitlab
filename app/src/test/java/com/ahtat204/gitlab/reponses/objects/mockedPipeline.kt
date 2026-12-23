@@ -27,14 +27,21 @@ val mockedPipeline = Data(
                         id = "gid://gitlab/Ci::Build/123456",
                         createdAt = "2023-11-01T14:30:00Z",
                         status = CiJobStatus.SUCCESS,
-                        duration = 180
+                        duration = 180,
+                        stage = null,
+                        refName = null,
+                        commitPath = null
+
                     ),
                     Node(
                         __typename = "CiJob",
                         id = "gid://gitlab/Ci::Build/123457",
                         createdAt = "2023-11-01T14:35:00Z",
                         status = CiJobStatus.FAILED,
-                        duration = 45
+                        duration = 45,
+                        stage = null,
+                        refName = null,
+                        commitPath = null
                     )
                 ),
                 pageInfo = PageInfo(

@@ -238,11 +238,14 @@ fun ProjectItem(
     navController: NavHostController,
     avatarUrl: String?
 ) {
-    val encodedId = URLEncoder.encode(project.fullPath, StandardCharsets.UTF_8.toString())
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = { navController.navigate("project?projectId=$encodedId") })
+            .clickable(onClick = {
+                val encodedId =
+                    URLEncoder.encode(project.fullPath, StandardCharsets.UTF_8.toString())
+                navController.navigate("project?projectId=$encodedId")
+            })
             .fillMaxHeight()
             .height(120.dp)
     ) {

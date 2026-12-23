@@ -12,6 +12,13 @@ query GetProjectPipeline($project:ID!,$pipline:CiPipelineID!,$cursor:String){
                     createdAt
                     status
                     duration
+                    refName
+                    commitPath
+                    stage {
+                        id
+                        name
+                        status
+                    }
                 }
                 pageInfo {
                     endCursor
