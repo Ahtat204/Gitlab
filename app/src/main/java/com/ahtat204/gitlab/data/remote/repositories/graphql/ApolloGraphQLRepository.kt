@@ -13,9 +13,11 @@ import com.ahtat204.gitlab.domain.di.OfflineApolloClient
 import com.ahtat204.gitlab.domain.di.OnlineApolloClient
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.annotations.ApolloExperimental
+import com.apollographql.apollo.api.Operation
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.exception.DefaultApolloException
 import com.apollographql.cache.normalized.FetchPolicy
-import com.apollographql.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.apolloStore
 import com.apollographql.cache.normalized.watch
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -96,9 +98,13 @@ class ApolloGraphQLRepository @Inject constructor(
      * ```
      */
     @OptIn(ApolloExperimental::class)
-    override suspend fun getAllProjects(isOffline: Boolean): Flow<GetMyPersonalProjectsQuery.Data> =
-        online.query(GetMyPersonalProjectsQuery()).fetchPolicy(FetchPolicy.CacheFirst).watch()
+    override suspend fun getAllProjects(isOffline: Boolean): Flow<GetMyPersonalProjectsQuery.Data> {
+        return if (isOffline)
+            offline.query(GetMyPersonalProjectsQuery()).watch()
+                .mapAndHandleErrors()
+        else online.query(GetMyPersonalProjectsQuery()).watch()
             .mapAndHandleErrors()
+    }
 
     /**
      * Retrieves a project overview  for a given project.(full description , star count, fork count )
@@ -139,8 +145,19 @@ class ApolloGraphQLRepository @Inject constructor(
         id: String,
         isOffline: Boolean
     ): Flow<GetProjectDetailsQuery.Data?> {
-        return online.query(GetProjectDetailsQuery(id)).fetchPolicy(FetchPolicy.CacheFirst)
+        return if (!isOffline) online.query(GetProjectDetailsQuery(id))
             .watch().mapAndHandleErrors()
+        else online.query(GetProjectDetailsQuery(id))
+            .watch().mapAndHandleErrors()
+    }
+
+    override suspend fun <D : Operation.Data> writeToDatabase(operation: Operation<D>) {
+        val cached = online.apolloStore.readOperation(operation)
+        if (cached.data == null || cached.hasErrors() || cached.exception != null) {
+            throw DefaultApolloException(message = "error occurred while querying the inMemory ApolloStore ")
+        }
+
+        offline.apolloStore.writeOperation(operation, data = cached.data!!)
     }
 
     /**
@@ -177,7 +194,7 @@ class ApolloGraphQLRepository @Inject constructor(
      * ```
      */
     override fun getMyProfile(isOffline: Boolean): Flow<GetMyProfileQuery.Data> {
-        return online.query(GetMyProfileQuery()).fetchPolicy(FetchPolicy.CacheFirst).watch()
+        return online.query(GetMyProfileQuery()).watch()
             .mapAndHandleErrors()
     }
 
@@ -239,7 +256,7 @@ class ApolloGraphQLRepository @Inject constructor(
             GetRepositoryCommitsQuery(
                 id, branch = branch, cursor = Optional.presentIfNotNull(cursor)
             )
-        ).fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
+        ).watch().mapAndHandleErrors()
             .fetchAndMergeCommits(client = online, branch, id, cursor)
     }
 
@@ -271,7 +288,7 @@ class ApolloGraphQLRepository @Inject constructor(
         project: String, skip: Int, isOffline: Boolean
     ): Flow<GetRepositoryBranchesQuery.Data> {
         return online.query(GetRepositoryBranchesQuery(project, skip))
-            .fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
+            .watch().mapAndHandleErrors()
     }
 
     /**
@@ -320,7 +337,7 @@ class ApolloGraphQLRepository @Inject constructor(
                 branch = Optional.presentIfNotNull(branch),
                 path = Optional.presentIfNotNull(path)
             )
-        ).fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
+        ).watch().mapAndHandleErrors()
     }
 
     /**
@@ -340,6 +357,6 @@ class ApolloGraphQLRepository @Inject constructor(
         userName: String, isOffline: Boolean
     ): Flow<GetUserProjectsByNameQuery.Data?> {
         return online.query(GetUserProjectsByNameQuery(userName))
-            .fetchPolicy(FetchPolicy.CacheFirst).watch().mapAndHandleErrors()
+            .watch().mapAndHandleErrors()
     }
 }

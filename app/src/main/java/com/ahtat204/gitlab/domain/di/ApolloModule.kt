@@ -80,7 +80,8 @@ object ApolloModule {
             .httpRequestComposer(requestComposer).build()
         return ApolloClient.Builder().networkTransport(networkTransport)
             .cache(normalizedCacheFactory = memoryCacheFactory, writeToCacheAsynchronously = true)
-            .retryOnError { isConnected() }.failFastIfOffline(true).build()
+            .retryOnError { isConnected() }.failFastIfOffline(true)
+            .fetchPolicy(FetchPolicy.CacheFirst).build()
     }
 
     /**

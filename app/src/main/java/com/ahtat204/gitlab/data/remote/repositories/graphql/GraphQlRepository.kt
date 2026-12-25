@@ -7,6 +7,7 @@ import com.ahtat204.gitlab.data.queries.GetProjectRepositoryQuery.Data
 import com.ahtat204.gitlab.data.queries.GetRepositoryBranchesQuery
 import com.ahtat204.gitlab.data.queries.GetRepositoryCommitsQuery
 import com.ahtat204.gitlab.data.queries.GetUserProjectsByNameQuery
+import com.apollographql.apollo.api.Operation
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -110,4 +111,6 @@ interface GraphQlRepository {
     suspend fun getUserProjectsByName(
         userName: String, isOffline: Boolean = false
     ): Flow<GetUserProjectsByNameQuery.Data?>
+
+    suspend fun <D : Operation.Data> writeToDatabase(operation: Operation<D>)
 }
