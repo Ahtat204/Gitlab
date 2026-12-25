@@ -3,8 +3,9 @@
 [![Status](https://img.shields.io/badge/status-ongoing-green?style=for-the-badge)](https://github.com/Ahtat204/Gitlab)
 [![Language](https://img.shields.io/badge/language-Kotlin-7F52FF?style=for-the-badge)](https://kotlinlang.org)
 [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=for-the-badge)](https://www.android.com)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
+
+![Diagram](diagram.png)
 > A native Android client for GitLab that brings your repositories to your fingertips. Browse
 > projects, view merge requests, and manage issues without opening a web browser.
 
